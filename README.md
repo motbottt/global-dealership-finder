@@ -166,6 +166,7 @@ be compared across brands, for example *Compact Track Loader*, *Mini
 Excavator*, *Zero-Turn Mower*, *UTV*, *Forklift*.
 
 **What exists today:**
+
 - 10 manufacturers already have a `Products` value, but it is **each
   manufacturer's own wording**. Caterpillar says "Machines; Power Generator",
   Ariens says "Lawn Mowers; Service", Bad Boy just says "Mowers". These cannot
@@ -180,6 +181,7 @@ Excavator*, *Zero-Turn Mower*, *UTV*, *Forklift*.
   not the main one.
 
 **Suggested approach:**
+
 1. Point `normalize_dealer_products.py` at the main workbook, so the 10 brands
    that have labels get standard categories. Review the `Unmatched Products`
    output and add aliases to the taxonomy.
@@ -245,16 +247,22 @@ do **not** need Git or GitHub.
 5. **Open PowerShell in the project folder.** In File Explorer, click the
    address bar, type `powershell` and press Enter.
 6. **Try a dry run.** It changes nothing and makes no web requests:
-   ```powershell
-   .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
-   ```
-   It prints the current Bobcat row count and the steps a real refresh would take.
+
+    ```powershell
+    .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
+    ```
+
+    It prints the current Bobcat row count and the steps a real refresh would take.
+
 7. **Optional: do a real refresh** of the quickest group, about 7 minutes:
-   ```powershell
-   .\.venv\Scripts\python.exe refresh.py bobcat
-   ```
-   Wait until it says **"Done"**. It prints the Bobcat count before and after.
-   A backup of the workbook is saved in `archive\previous_workbooks\` first.
+
+    ```powershell
+    .\.venv\Scripts\python.exe refresh.py bobcat
+    ```
+
+    Wait until it says **"Done"**. It prints the Bobcat count before and after.
+    A backup of the workbook is saved in `archive\previous_workbooks\` first.
+
 8. **Read section 4** and start on products.
 
 If anything goes wrong, see section 10 (troubleshooting) or ask the contact in
@@ -336,21 +344,26 @@ share the project online.
 
 - **Put the project on GitHub again:** install Git from git-scm.com, create an
   empty private repository with no README, then run from the project folder:
-  ```powershell
-  git remote set-url origin https://github.com/<account>/<repo>.git
-  git push -u origin main
-  ```
-  Only the code, docs and main workbook go up. `.gitignore` keeps the other
-  files local.
+
+    ```powershell
+    git remote set-url origin https://github.com/<account>/<repo>.git
+    git push -u origin main
+    ```
+
+    Only the code, docs and main workbook go up. `.gitignore` keeps the other
+    files local.
+
 - **The original repository** is `https://github.com/BCTAnton/cat-global-dealers.git`.
   It is private and may stop working after the original author leaves.
 - **With GitHub, before running collectors,** run `git pull` to get the latest
   workbook. After a successful run, commit and push it:
-  ```powershell
-  git add Dealer_Locations_core_oems_NA_expanded.xlsx
-  git commit -m "Refresh <brand> dealers"
-  git push
-  ```
+
+    ```powershell
+    git add Dealer_Locations_core_oems_NA_expanded.xlsx
+    git commit -m "Refresh <brand> dealers"
+    git push
+    ```
+
 
 **Only one person should run collectors at a time.** Two people's edits to an
 Excel file cannot be combined, so one version would have to be thrown away.
@@ -410,6 +423,7 @@ address bar, type `powershell` and press Enter. Paste the command and press Ente
 | Bobcat | `.\.venv\Scripts\python.exe refresh.py bobcat` |
 
 What `refresh.py` does:
+
 1. Saves a backup of the workbook in `archive\previous_workbooks\`.
 2. Collects the group's dealers from the manufacturers' websites.
 3. Replaces the group's old rows and sheets with the new ones. Other brands are
@@ -422,6 +436,7 @@ previous dealers (usually a blocked website, not real closures), the workbook is
 put back exactly as it was.
 
 Tips:
+
 - **Try `--dry-run` first.** It shows the steps and current row counts, and
   changes nothing.
 - **Leave the window open until it says "Done".** On 11 December 2026 the
