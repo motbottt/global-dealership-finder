@@ -1,8 +1,17 @@
 DEALER LOCATIONS PROJECT - START HERE
 =====================================
 
+What this is: web-scraping tools that collect every dealership listed on
+manufacturers' "Find a Dealer" websites (19 manufacturers so far, 22,446
+locations) into one Excel workbook. The goal is three dashboards. Products per
+dealer are the next step.
+
 You do NOT need Git or GitHub. Everything is in this folder.
 
+Read README.pdf (or README.md) first: sections 1 to 5 explain the project, the
+goal, where it stands, the next steps, and your first day.
+
+Quick start:
 1. Install Python 3.15 from https://www.python.org/downloads/
    During install, tick "Add python.exe to PATH".
 
@@ -17,11 +26,9 @@ You do NOT need Git or GitHub. Everything is in this folder.
 
 5. To update the data for a group of brands, close Excel, open PowerShell in this
    folder (click the File Explorer address bar, type powershell, press Enter) and run:
-       .venv\Scripts\python.exe refresh.py ground-maintenance --dry-run
-       .venv\Scripts\python.exe refresh.py ground-maintenance
-   The groups are ground-maintenance, construction, yanmar-case and bobcat.
+       .venv\Scripts\python.exe refresh.py bobcat --dry-run
+       .venv\Scripts\python.exe refresh.py bobcat
+   The groups are bobcat, construction, yanmar-case and ground-maintenance.
    It backs up the workbook first and restores it if something goes wrong.
-
-Open README.md (with Notepad or VS Code) for everything else.
 
 Questions: Anton Motiashov, antonmotiashov@gmail.com
