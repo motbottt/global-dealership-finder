@@ -111,5 +111,37 @@ class AssignTests(unittest.TestCase):
         self.assertEqual(stats["locations_with_2plus_manufacturers"], 1)
 
 
+class WriteTests(unittest.TestCase):
+    def test_stale_other_manufacturers_are_cleared(self):
+        import shutil
+        import tempfile
+        from openpyxl import Workbook, load_workbook
+
+        folder = Path(tempfile.mkdtemp())
+        original_backup_dir = mc.BACKUP_DIR
+        mc.BACKUP_DIR = folder / "backups"
+        try:
+            path = folder / "book.xlsx"
+            wb = Workbook()
+            ws = wb.active
+            ws.title = "All Dealers"
+            ws.append(["Manufacturer", "Other Manufacturers", "Dealer Name", "Address", "City",
+                       "Country", "ZIP/Postal Code", "Latitude", "Longitude"])
+            # Left over from an earlier run: these two are not at the same place any more.
+            ws.append(["Kubota", "Bad Boy", "Smith Kubota", "1 Main St", "Town",
+                       "United States", "50000", 40.0, -90.0])
+            ws.append(["Bad Boy", "Kubota", "Jones Mowers", "900 Highway 2", "Other",
+                       "United States", "50999", 41.0, -91.0])
+            wb.save(path)
+            self.assertEqual(mc.run(path, dry_run=False), 0)
+            check = load_workbook(path, read_only=True)
+            values = [r[1] for r in check["All Dealers"].iter_rows(min_row=2, values_only=True)]
+            check.close()
+            self.assertEqual(values, [None, None])
+        finally:
+            mc.BACKUP_DIR = original_backup_dir
+            shutil.rmtree(folder)
+
+
 if __name__ == "__main__":
     unittest.main()

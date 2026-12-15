@@ -19,7 +19,8 @@ What it does, in order:
      search from the dealers already in the workbook.)
   3. Runs the group's collector, which adds the fresh rows.
   4. Puts back collection-notes rows for other brands that the collector dropped.
-  5. Runs fill_counties.py and match_colocated_dealers.py.
+  5. Runs fill_counties.py and match_colocated_dealers.py, then rebuilds the Power BI
+     data file (build_powerbi_data.py).
 
 If collection fails, the workbook is restored from the backup automatically.
 Caterpillar, Kubota and John Deere have no collector here and are never touched.
@@ -316,7 +317,8 @@ def refresh(group: str, path: Path = WORKBOOK, dry_run: bool = False,
     if restored:
         print(f"Restored {restored} collection-notes rows for other brands.")
     follow_up_ok = True
-    for step in (str(ROOT / "fill_counties.py"), str(ROOT / "match_colocated_dealers.py")):
+    for step in (str(ROOT / "fill_counties.py"), str(ROOT / "match_colocated_dealers.py"),
+                 str(ROOT / "build_powerbi_data.py")):
         if runner([step, "--workbook", str(path)]) != 0:
             follow_up_ok = False
             print(f"\n{Path(step).name} failed. The new dealer rows are saved; "

@@ -139,7 +139,8 @@ class RefreshTests(unittest.TestCase):
         self.assertIn("--brands", calls[0])
         self.assertEqual(calls[1][0], "collect_ground_maintenance.py")
         self.assertIn("--workbook-only", calls[1])
-        self.assertEqual([c[0] for c in calls[2:]], ["fill_counties.py", "match_colocated_dealers.py"])
+        self.assertEqual([c[0] for c in calls[2:]],
+                         ["fill_counties.py", "match_colocated_dealers.py", "build_powerbi_data.py"])
         names = [r[2] for r in self.values("All Dealers")[1:]]
         self.assertEqual(names, ["Cat A", "Bob A", "Bob B", "Cat B", "Kio New"])
 

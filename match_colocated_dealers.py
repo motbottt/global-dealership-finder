@@ -605,8 +605,10 @@ def run(path: Path, dry_run: bool) -> int:
         for row in ws.iter_rows(min_row=2):
             values = {h: row[i].value for h, i in index.items() if i < len(row)}
             other, basis = value_by_identity.get(identity(values), ("", ""))
-            ws.cell(row=row[0].row, column=other_col, value=other or None)
-            ws.cell(row=row[0].row, column=basis_col, value=basis or None)
+            # Assign .value directly: ws.cell(..., value=None) leaves the old value in
+            # place, so a location that is no longer shared would keep stale brands.
+            ws.cell(row=row[0].row, column=other_col).value = other or None
+            ws.cell(row=row[0].row, column=basis_col).value = basis or None
             changed += bool(other)
         updated_sheets[ws.title] = changed
         ws.column_dimensions[ws.cell(row=1, column=basis_col).column_letter].width = 60

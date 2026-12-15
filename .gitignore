@@ -16,6 +16,7 @@ archive/
 # Data and run output are not in the repository, except the main workbook.
 *.xlsx
 !Dealer_Locations_core_oems_NA_expanded.xlsx
+!powerbi/Dealer_Dashboard_Data.xlsx
 *.xls
 *.sqlite
 *.csv

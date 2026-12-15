@@ -59,9 +59,14 @@ workbook on purpose.
 
 ## 2. The end goal: three dashboards
 
-The data is meant to feed three dashboards. The examples we are recreating
-appear to be Power BI reports with map visuals. If you have screenshots of
-them, keep them in `docs\dashboard_examples\`.
+The data is meant to feed three Power BI dashboards. If you have screenshots of
+the examples, keep them in `docs\dashboard_examples\`.
+
+**Power BI data and guide:** `build_powerbi_data.py` turns the main workbook
+into `powerbi\Dealer_Dashboard_Data.xlsx`, a file shaped for Power BI.
+`refresh.py` rebuilds it automatically. `powerbi\POWER_BI_GUIDE.md` (and
+`POWER_BI_GUIDE.pdf`) walks through building Dashboard 1 step by step, with
+numbers to check your result against.
 
 ### Dashboard 1: Channel Location Overview
 
@@ -76,8 +81,10 @@ also sell Bad Boy), and Products.
 |---|---|
 | Dealer name, address, latitude and longitude | Ready |
 | Manufacturer and "Overlap With" | Ready: `Manufacturer` and `Other Manufacturers` columns |
-| Location filter | Ready, but state/province values need a clean-up first (see section 4) |
-| Products filter | **Not ready** (see section 4) |
+| Location filter | Ready: state/province names are cleaned in the Power BI data |
+| Dealer count | Ready: each physical location counted once (17,874 locations) |
+| Products filter | **Partly ready:** shows each manufacturer's own product labels until products are standardized (see section 4) |
+| Power BI build guide | Ready: `powerbi\POWER_BI_GUIDE.md` |
 
 ### Dashboard 2: Manufacturer Overlap
 
@@ -119,11 +126,14 @@ gained or lost the most locations.
   yet and are from the first collection.
 - **Counties** filled in for all but 21 rows. Those 21 have wrong coordinates
   or countries in the manufacturer's own data.
-- **Co-location:** 7,982 rows list the other manufacturers sold at the same
-  location.
+- **Co-location:** 7,967 rows list the other manufacturers sold at the same
+  location. The 22,446 listings make up 17,874 physical locations, and 3,395 of
+  those sell more than one of our 19 brands.
+- **Power BI data** (`build_powerbi_data.py`) and a step-by-step guide for
+  Dashboard 1 (`powerbi\POWER_BI_GUIDE.md`).
 - **One-command refresh** (`refresh.py`). It backs up the workbook first, and
   if anything fails it puts the workbook back.
-- **Easy setup** (`setup.bat`) and **100 automated tests**.
+- **Easy setup** (`setup.bat`) and **108 automated tests**.
 
 ### Rows and product data per manufacturer
 
@@ -153,7 +163,8 @@ gained or lost the most locations.
 
 - **Products** (section 4, step 1). This is the main gap.
 - **History** for the Channel History dashboard.
-- **The dashboards themselves.**
+- **The dashboards themselves.** The data and guide for Dashboard 1 are ready.
+  The report still has to be built in Power BI Desktop.
 
 ---
 
@@ -204,11 +215,14 @@ and state. Without regular snapshots, this dashboard cannot be built.
 
 ### Step 3: Clean up state and province names
 
-The `State/Province` column has 125 distinct values. There should be about 96:
-50 states plus DC, 13 provinces and territories, and 32 Mexican states. The
-extras are spelling and abbreviation differences between manufacturers, and a
-few clear errors in the manufacturers' data, such as "British Columbia, United
-States". Standardize these before using them as a dashboard filter.
+**Partly done.** The main workbook's `State/Province` column has 125 distinct
+values. There should be about 96: 50 states plus DC, 13 provinces and
+territories, and 32 Mexican states. The extras are spelling and abbreviation
+differences between manufacturers, such as "Chambly, Qc", "Yk" and "Québec".
+`build_powerbi_data.py` already cleans these for Power BI, which leaves 99
+values, including Puerto Rico and "(unknown)". The main workbook still has
+the raw values. Moving the same clean-up into the collectors is a possible
+later improvement.
 
 ### Step 4: Add the missing manufacturers
 
@@ -221,10 +235,10 @@ searches.
 
 ### Step 5: Build the three dashboards
 
-Use `Dealer_Locations_core_oems_NA_expanded.xlsx` as the data source. The
-`All Dealers` sheet has one row per manufacturer per location. Split
-`Other Manufacturers` (comma-separated) into one row per pair for the overlap
-charts.
+Use `powerbi\Dealer_Dashboard_Data.xlsx` as the Power BI data source, not the
+main workbook. It already has one row per physical location plus the filter
+tables. Start with `powerbi\POWER_BI_GUIDE.md` for Dashboard 1. The same tables
+support Dashboard 2. Dashboard 3 needs history first (step 2).
 
 ---
 
@@ -375,8 +389,9 @@ Excel file cannot be combined, so one version would have to be thrown away.
 | Folder | Contents |
 |---|---|
 | `config\` | Settings in JSON: equipment categories, manufacturer list, locator notes |
-| `tests\` | Automated tests (100 at the time of writing) |
+| `tests\` | Automated tests (108 at the time of writing) |
 | `docs\` | `REFERENCE.md`, the detailed notes on every script |
+| `powerbi\` | The Power BI data file, the Power BI guide, and your `.pbix` report once you build it |
 | `*_output\` | Results from each collector run (CSV files, logs) |
 | `boundaries_cache\` | Map boundary files for the county lookup, downloaded on the first `fill_counties.py` run |
 | `archive\previous_workbooks\` | The backup each script saves before it edits the workbook, and older workbooks |
@@ -421,7 +436,8 @@ What `refresh.py` does:
 3. Replaces the group's old rows and sheets with the new ones. Other brands are
    not touched.
 4. Fills in counties and redoes the co-location columns.
-5. Prints the row count for each brand, before and after.
+5. Rebuilds the Power BI data file, `powerbi\Dealer_Dashboard_Data.xlsx`.
+6. Prints the row count for each brand, before and after.
 
 If collection fails part-way, or a brand comes back with less than half its
 previous dealers (usually a blocked website, not real closures), the workbook is
@@ -474,6 +490,16 @@ Labels it cannot map with confidence stay blank and are listed in the
 `Unmatched Products` sheet for a person to review. It currently reads the older
 brand-research workbook (section 4, step 1).
 
+### Rebuild the Power BI data file
+
+```powershell
+.\.venv\Scripts\python.exe .\build_powerbi_data.py
+```
+
+It writes `powerbi\Dealer_Dashboard_Data.xlsx` from the main workbook.
+`refresh.py` does this automatically. Afterwards, click **Refresh** in Power BI.
+See `powerbi\POWER_BI_GUIDE.md`.
+
 ### Rebuild the pilot dealer database
 
 ```powershell
@@ -512,7 +538,7 @@ Anton Motiashov: antonmotiashov@gmail.com
 
 - Products are incomplete and not standardized (section 4, step 1).
 - No history yet for the Channel History dashboard (section 4, step 2).
-- State/province names need standardizing (section 4, step 3).
+- State/province names are cleaned only in the Power BI data, not in the main workbook (section 4, step 3).
 - Forklift brands in the Manufacturer Overlap example are not collected (section 4, step 4).
 - Caterpillar, Kubota and John Deere have no refresh collector yet.
 - Independent accuracy of the dealer data has not been measured. Review a
