@@ -30,8 +30,8 @@ The finished page looks like this:
 
         .\.venv\Scripts\python.exe build_powerbi_data.py
 
-   It writes `powerbi\Dealer_Dashboard_Data.xlsx`. It only reads the main
-   workbook and never changes it.
+    It writes `powerbi\Dealer_Dashboard_Data.xlsx`. It only reads the main
+    workbook and never changes it.
 
 ### What is in the data file
 
@@ -44,6 +44,7 @@ The finished page looks like this:
 | `Listings` | Original manufacturer listing, with its Location ID | Reference only. Do not load it for this page. |
 
 The `Locations` table also has:
+
 - **State/Province**, cleaned so each state or province appears once, for
   example "Chambly, Qc" becomes "Quebec".
 - **Manufacturers**: every brand at the location, comma-separated.
@@ -64,10 +65,12 @@ what the original dashboard does.
    `powerbi\Dealer_Dashboard_Data.xlsx`.
 3. In the **Navigator** window, tick these four **tables**. Use the ones with
    the table icon, not the sheets:
-   - `Locations`
-   - `LocationManufacturers`
-   - `LocationOverlap`
-   - `LocationProducts`
+
+    - `Locations`
+    - `LocationManufacturers`
+    - `LocationOverlap`
+    - `LocationProducts`
+
 4. Click **Load**.
 
 ---
@@ -77,9 +80,11 @@ what the original dashboard does.
 Open **Table view**, the grid icon on the left, and select the `Locations` table.
 
 1. Click the **Latitude** column. On the **Column tools** ribbon, set:
-   - Data type: **Decimal number**
-   - Data category: **Latitude**
-   - Summarization: **Don't summarize**
+
+    - Data type: **Decimal number**
+    - Data category: **Latitude**
+    - Summarization: **Don't summarize**
+
 2. Do the same for **Longitude**, with Data category **Longitude**.
 3. Click **Location ID** and set Summarization to **Don't summarize**. Repeat for
    **Location ID** in the three other tables.
@@ -97,17 +102,21 @@ Open **Model view**, the third icon on the left.
 2. Make three relationships, each from `Locations[Location ID]` to the same
    column in the other table. Drag `Location ID` from `Locations` onto
    `Location ID` in:
-   - `LocationManufacturers`
-   - `LocationOverlap`
-   - `LocationProducts`
-3. Double-click each relationship line and check:
-   - **Cardinality:** One to many (1:*), with `Locations` on the "one" side
-   - **Cross filter direction:** **Both**
-   - **Make this relationship active:** ticked
 
-   **"Both" is essential.** It lets a choice in the Manufacturers, Overlap With
-   or Products filter narrow down the locations on the map, the table and the
-   Dealer Count.
+    - `LocationManufacturers`
+    - `LocationOverlap`
+    - `LocationProducts`
+
+3. Double-click each relationship line and check:
+
+    - **Cardinality:** One to many (1:*), with `Locations` on the "one" side
+    - **Cross filter direction:** **Both**
+    - **Make this relationship active:** ticked
+
+    **"Both" is essential.** It lets a choice in the Manufacturers, Overlap With
+    or Products filter narrow down the locations on the map, the table and the
+    Dealer Count.
+
 4. There must be **no** relationships between the three smaller tables. They
    connect only through `Locations`.
 
@@ -143,13 +152,17 @@ it across the top. Add a thin blue line under it with **Insert** > **Shapes** >
 1. In **Visualizations**, choose **Azure Maps**, the globe with a pin. If you
    can't see it, see section 8.
 2. Drag fields from `Locations`:
-   - **Latitude** to *Latitude*
-   - **Longitude** to *Longitude*
-   - **Dealership Type** to *Legend*
-   - **Dealer Name**, **Manufacturers**, **City** and **State/Province** to *Tooltips*
+
+    - **Latitude** to *Latitude*
+    - **Longitude** to *Longitude*
+    - **Dealership Type** to *Legend*
+    - **Dealer Name**, **Manufacturers**, **City** and **State/Province** to *Tooltips*
+
 3. Format the visual:
-   - **Bubble layer** > Size: about 5 px. Colors: Competitor dark blue, Bobcat orange.
-   - **Legend**: on, position bottom right, title "Dealership Type".
+
+    - **Bubble layer** > Size: about 5 px. Colors: Competitor dark blue, Bobcat orange.
+    - **Legend**: on, position bottom right, title "Dealership Type".
+
 4. Resize it to fill the left half of the page.
 
 ### 6.3 Filters (slicers)
@@ -189,9 +202,11 @@ Place **Location** at the top right, and **Manufacturers**, **Overlap With** and
    **City**, **State/Province**, **Manufacturers**.
 3. Rename **Dealer Name** to **Name**: in the *Columns* box, double-click it.
 4. Format:
-   - **Style presets**: "Alternating rows"
-   - **Column headers**: background dark blue, text white, bold
-   - **Values**: **Text wrap** on, so long manufacturer lists fit
+
+    - **Style presets**: "Alternating rows"
+    - **Column headers**: background dark blue, text white, bold
+    - **Values**: **Text wrap** on, so long manufacturer lists fit
+
 5. Sort by **Manufacturers**: click the header in the visual.
 6. Fill the space below the slicers on the right.
 
