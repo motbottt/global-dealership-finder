@@ -248,17 +248,13 @@ do **not** need Git or GitHub.
    address bar, type `powershell` and press Enter.
 6. **Try a dry run.** It changes nothing and makes no web requests:
 
-    ```powershell
-    .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
-    ```
+        .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
 
     It prints the current Bobcat row count and the steps a real refresh would take.
 
 7. **Optional: do a real refresh** of the quickest group, about 7 minutes:
 
-    ```powershell
-    .\.venv\Scripts\python.exe refresh.py bobcat
-    ```
+        .\.venv\Scripts\python.exe refresh.py bobcat
 
     Wait until it says **"Done"**. It prints the Bobcat count before and after.
     A backup of the workbook is saved in `archive\previous_workbooks\` first.
@@ -345,10 +341,8 @@ share the project online.
 - **Put the project on GitHub again:** install Git from git-scm.com, create an
   empty private repository with no README, then run from the project folder:
 
-    ```powershell
-    git remote set-url origin https://github.com/<account>/<repo>.git
-    git push -u origin main
-    ```
+        git remote set-url origin https://github.com/<account>/<repo>.git
+        git push -u origin main
 
     Only the code, docs and main workbook go up. `.gitignore` keeps the other
     files local.
@@ -358,11 +352,9 @@ share the project online.
 - **With GitHub, before running collectors,** run `git pull` to get the latest
   workbook. After a successful run, commit and push it:
 
-    ```powershell
-    git add Dealer_Locations_core_oems_NA_expanded.xlsx
-    git commit -m "Refresh <brand> dealers"
-    git push
-    ```
+        git add Dealer_Locations_core_oems_NA_expanded.xlsx
+        git commit -m "Refresh <brand> dealers"
+        git push
 
 
 **Only one person should run collectors at a time.** Two people's edits to an
