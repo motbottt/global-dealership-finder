@@ -251,12 +251,13 @@ support Dashboard 2. Dashboard 3 needs history first (step 2).
 You need a **Windows computer**, **Excel**, an **internet connection** and a
 **GitHub account** (free, at https://github.com/signup).
 
-The project lives in a private GitHub repository:
-`https://github.com/BCTAnton/cat-global-dealers`. GitHub keeps one shared copy
+The project lives in a private GitHub repository owned by `pfish933`:
+`https://github.com/pfish933/cat-global-dealers`. GitHub keeps one shared copy
 of the code and the main workbook. Everyone downloads it from there and
 uploads their changes back to it, so nobody has to send zip files.
 
-1. **Get access.** Send your GitHub username to the project owner (section 11).
+1. **Get access.** Send your GitHub username to the repository owner,
+   `pfish933` (section 11).
    They add you under the repository's **Settings > Collaborators**. GitHub
    then emails you an invitation. Open it and click **Accept**. Until you
    accept, the repository looks like it does not exist.
@@ -286,7 +287,7 @@ uploads their changes back to it, so nobody has to send zip files.
    commands put it in `C:\Users\<you>\cat-global-dealers`:
 
         cd $env:USERPROFILE
-        git clone https://github.com/BCTAnton/cat-global-dealers.git
+        git clone https://github.com/pfish933/cat-global-dealers.git
         cd cat-global-dealers
 
     The first time, a window asks you to sign in to GitHub. Choose **Sign in
@@ -405,10 +406,19 @@ them to refresh dealers or build the dashboards.
 always go back to an older version of the workbook. Each script also saves a
 local backup in `archive\previous_workbooks\` before it edits the workbook.
 
-**The repository is private** and belongs to the project owner's GitHub
-account (`BCTAnton`). If the owner leaves, ask them to transfer it to a
-company account or to you (**Settings > General > Transfer ownership**), or
-to give you admin rights, so the project keeps working.
+**The repository is private** and belongs to the GitHub account `pfish933`.
+It was moved there from the original author's account (`BCTAnton`) in
+December 2026. The old address still redirects to the new one, but if you
+cloned before the move, point your copy at the new address once:
+
+    git remote set-url origin https://github.com/pfish933/cat-global-dealers.git
+
+`git remote -v` shows which address your copy uses.
+
+**Only the owner can add collaborators.** If the owner leaves, ask them to
+transfer the repository to a company account or to the next person
+(**Settings > General > Transfer ownership**), or to give you admin rights, so
+the project keeps working.
 
 **To move the project to a new repository,** create an empty private
 repository on GitHub with no README, then run from the project folder:
@@ -418,8 +428,8 @@ repository on GitHub with no README, then run from the project folder:
 
 ### Files that are not on GitHub
 
-Ask the project owner for these if you need them. They can be shared through
-SharePoint or Teams.
+These are on the original author's computer. Ask Anton Motiashov (section 11)
+if you need them. They can be shared through SharePoint or Teams.
 
 | File | What it is |
 |---|---|
@@ -641,7 +651,11 @@ last version you pulled or committed. You can also copy the newest backup from
 
 ## 11. Questions and contact
 
-Anton Motiashov: antonmotiashov@gmail.com
+- **Repository owner:** `pfish933` on GitHub. Ask for access, collaborator
+  invitations and repository settings here.
+- **Original author:** Anton Motiashov, antonmotiashov@gmail.com. Ask about
+  how the collectors work and for the files that are not on GitHub
+  (section 8).
 
 ---
 
@@ -656,6 +670,6 @@ Anton Motiashov: antonmotiashov@gmail.com
   sample of dealers before quoting coverage numbers.
 - Older, unused workbooks (`data.xlsx`, `Dealer_Data_Normalized*.xlsx`, the
   pre-merge locator workbooks and a copy of the main workbook with Linde) are
-  in `archive\previous_workbooks\` on the project owner's computer. They are
-  not on GitHub.
+  in `archive\previous_workbooks\` on the original author's computer. They
+  are not on GitHub.
 - Follow each manufacturer's website terms and keep request rates low.
