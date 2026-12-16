@@ -475,8 +475,9 @@ so one person's work would have to be thrown away.
 
         .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
 
-    Replace `bobcat` with the group you want. The groups are listed in the
-    next table.
+    Replace `bobcat` with the group you want: `bobcat`, `construction`,
+    `yanmar-case` or `ground-maintenance`. The table under "Update the dealer
+    data" below lists the brands in each group.
 
 4. **Run the refresh:**
 
