@@ -14,8 +14,9 @@ the next big step.
 locations across 19 manufacturers.
 
 **If you are new to the project, read sections 1 to 5 first.** They take about
-15 minutes. Section 5 walks you through your first day, step by step, starting
-from the zip file you just downloaded.
+15 minutes. Section 5 walks you through your first day, step by step: getting
+the project from GitHub, setting it up and running your first command.
+Section 9 explains how to collect updated dealer data and share it.
 
 ---
 
@@ -210,7 +211,10 @@ Excavator*, *Zero-Turn Mower*, *UTV*, *Forklift*.
 
 Each time you refresh, keep a dated copy of the workbook, for example in a
 `history\` folder as `2027-01_Dealer_Locations.xlsx`. Monthly or quarterly is
-enough. The Channel History dashboard compares those copies by manufacturer
+enough. Git ignores this folder because of the `*.xlsx` rule in `.gitignore`,
+so the copies stay on your computer. Every pushed version of the main workbook
+is also kept in the GitHub history, so older versions can be recovered from
+there. The Channel History dashboard compares those copies by manufacturer
 and state. Without regular snapshots, this dashboard cannot be built.
 
 ### Step 3: Clean up state and province names
@@ -242,38 +246,81 @@ support Dashboard 2. Dashboard 3 needs history first (step 2).
 
 ---
 
-## 5. Your first day (starting from the zip file)
+## 5. Your first day (getting the project from GitHub)
 
-You need a **Windows computer**, **Excel** and an **internet connection**. You
-do **not** need Git or GitHub.
+You need a **Windows computer**, **Excel**, an **internet connection** and a
+**GitHub account** (free, at https://github.com/signup).
 
-1. **Install Python 3.15** from https://www.python.org/downloads/. On the first
+The project lives in a private GitHub repository:
+`https://github.com/BCTAnton/cat-global-dealers`. GitHub keeps one shared copy
+of the code and the main workbook. Everyone downloads it from there and
+uploads their changes back to it, so nobody has to send zip files.
+
+1. **Get access.** Send your GitHub username to the project owner (section 11).
+   They add you under the repository's **Settings > Collaborators**. GitHub
+   then emails you an invitation. Open it and click **Accept**. Until you
+   accept, the repository looks like it does not exist.
+
+2. **Install Python 3.15** from https://www.python.org/downloads/. On the first
    installer screen, tick **"Add python.exe to PATH"**.
-2. **Unzip the project** to a normal folder on your computer, for example
-   `C:\Users\<you>\cat-global-dealers`. Do not work inside the zip, in OneDrive
-   or in a synced SharePoint folder, because Excel file locks cause errors there.
-3. **Double-click `setup.bat`** in that folder. It takes a few minutes and
-   should end with **"Setup complete."** If it says Python was not found,
-   repeat step 1 and make sure the PATH box is ticked.
-4. **Open the workbook** `Dealer_Locations_core_oems_NA_expanded.xlsx` and look
-   around. Section 6 explains each sheet. Close it again before running any
+
+3. **Install Git.** Open PowerShell (Start menu, type `powershell`) and run:
+
+        winget install --id Git.Git -e
+
+    Or download it from https://git-scm.com/download/win and accept the
+    default options. **Close PowerShell and open it again** afterwards, then
+    check it worked:
+
+        git --version
+
+    It should print a version number such as `git version 2.47.1`.
+
+4. **Tell Git your name and email.** Git stamps them on every change you
+   upload. Use the email of your GitHub account:
+
+        git config --global user.name "Your Name"
+        git config --global user.email "you@example.com"
+
+5. **Download the project** into a normal folder on your computer. These
+   commands put it in `C:\Users\<you>\cat-global-dealers`:
+
+        cd $env:USERPROFILE
+        git clone https://github.com/BCTAnton/cat-global-dealers.git
+        cd cat-global-dealers
+
+    The first time, a window asks you to sign in to GitHub. Choose **Sign in
+    with your browser** and approve it. Do not clone into OneDrive or a synced
+    SharePoint folder, because Excel file locks cause errors there.
+
+6. **Run the setup.** In the same PowerShell window:
+
+        .\setup.bat
+
+    Or double-click `setup.bat` in File Explorer. It takes a few minutes and
+    should end with **"Setup complete."** If it says Python was not found,
+    repeat step 2 and make sure the PATH box is ticked.
+
+7. **Open the workbook** `Dealer_Locations_core_oems_NA_expanded.xlsx` and look
+   around. Section 6 explains each sheet. **Close it again** before running any
    script.
-5. **Open PowerShell in the project folder.** In File Explorer, click the
-   address bar, type `powershell` and press Enter.
-6. **Try a dry run.** It changes nothing and makes no web requests:
+
+8. **Try a dry run.** It changes nothing and makes no web requests:
 
         .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
 
-    It prints the current Bobcat row count and the steps a real refresh would take.
+    It prints the current Bobcat row count and the steps a real refresh would
+    take.
 
-7. **Optional: do a real refresh** of the quickest group, about 7 minutes:
+9. **Read section 9** to learn how to collect updated dealer data, then
+   **section 4** to start on products.
 
-        .\.venv\Scripts\python.exe refresh.py bobcat
+**Next time you open PowerShell,** go back to the project folder first:
 
-    Wait until it says **"Done"**. It prints the Bobcat count before and after.
-    A backup of the workbook is saved in `archive\previous_workbooks\` first.
+    cd $env:USERPROFILE\cat-global-dealers
 
-8. **Read section 4** and start on products.
+A shortcut: open the folder in File Explorer, click the address bar, type
+`powershell` and press Enter.
 
 If anything goes wrong, see section 10 (troubleshooting) or ask the contact in
 section 11.
@@ -336,45 +383,43 @@ python -m venv .venv
 The last command should print `OK`. Use `.\.venv\Scripts\python.exe` for every
 command in this README. It makes sure the right packages are used.
 
-### What the zip contains
+**Run `setup.bat` again** whenever `git pull` changes `requirements.txt`. It
+reuses the existing `.venv` and only installs what is new. If `.venv` seems
+broken, delete it (`Remove-Item .venv -Recurse -Force`) and run `setup.bat`
+again.
 
-The zip has **everything**: the code, the main workbook, the extra files that
-are not on GitHub (listed below), the `archive\` backups and the full Git
-history. It does not include `.venv` (`setup.bat` rebuilds it) or
-`boundaries_cache\` (`fill_counties.py` downloads it again on its first run).
+### What is on GitHub and what is not
 
-**Keep your own backups.** Without Git, the only history is the automatic
-backup each script saves in `archive\previous_workbooks\` before it edits the
-workbook. Zip up the folder now and then if you share it with others.
+**On GitHub:** all the code, `setup.bat`, `requirements.txt`, the tests, the
+docs, the settings in `config\`, the main workbook
+`Dealer_Locations_core_oems_NA_expanded.xlsx` and the Power BI data file
+`powerbi\Dealer_Dashboard_Data.xlsx`.
 
-### GitHub (optional)
+**Not on GitHub,** on purpose (see `.gitignore`): `.venv\` (`setup.bat` builds
+it), `boundaries_cache\` (`fill_counties.py` downloads it), every other
+workbook, CSV files, logs, `*_output\` run folders, `archive\` backups and
+checkpoint files. These stay on the computer that made them. You do not need
+them to refresh dealers or build the dashboards.
 
-GitHub is **not needed**. It is only useful if you want to track changes or
-share the project online.
+**Git is your backup.** Every pushed change is kept on GitHub, so you can
+always go back to an older version of the workbook. Each script also saves a
+local backup in `archive\previous_workbooks\` before it edits the workbook.
 
-- **Put the project on GitHub again:** install Git from git-scm.com, create an
-  empty private repository with no README, then run from the project folder:
+**The repository is private** and belongs to the project owner's GitHub
+account (`BCTAnton`). If the owner leaves, ask them to transfer it to a
+company account or to you (**Settings > General > Transfer ownership**), or
+to give you admin rights, so the project keeps working.
 
-        git remote set-url origin https://github.com/<account>/<repo>.git
-        git push -u origin main
+**To move the project to a new repository,** create an empty private
+repository on GitHub with no README, then run from the project folder:
 
-    Only the code, docs and main workbook go up. `.gitignore` keeps the other
-    files local.
+    git remote set-url origin https://github.com/<account>/<repo>.git
+    git push -u origin main
 
-- **The original repository** is `https://github.com/BCTAnton/cat-global-dealers.git`.
-  It is private and may stop working after the original author leaves.
-- **With GitHub, before running collectors,** run `git pull` to get the latest
-  workbook. After a successful run, commit and push it:
+### Files that are not on GitHub
 
-        git add Dealer_Locations_core_oems_NA_expanded.xlsx
-        git commit -m "Refresh <brand> dealers"
-        git push
-
-
-**Only one person should run collectors at a time.** Two people's edits to an
-Excel file cannot be combined, so one version would have to be thrown away.
-
-### Files that are in the zip but not on GitHub
+Ask the project owner for these if you need them. They can be shared through
+SharePoint or Teams.
 
 | File | What it is |
 |---|---|
@@ -405,6 +450,66 @@ The scripts stop with an error if Excel has it open.
 
 **How to run a command:** open the project folder in File Explorer, click the
 address bar, type `powershell` and press Enter. Paste the command and press Enter.
+
+### The update routine: collect new dealers and share them
+
+Follow these steps every time you update the dealer data. Each one is
+explained below.
+
+**Before you start:** tell the rest of the team you are about to run a
+refresh, and make sure nobody else is. **Only one person should change the
+workbook at a time.** Git cannot merge two people's edits to an Excel file,
+so one person's work would have to be thrown away.
+
+1. **Close the workbook in Excel.** The scripts stop with an error if it is
+   open.
+
+2. **Get the latest version from GitHub:**
+
+        git pull
+
+    It should say `Already up to date` or list the files it updated. If
+    `requirements.txt` was among them, run `.\setup.bat` again.
+
+3. **Preview the refresh.** This changes nothing:
+
+        .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
+
+    Replace `bobcat` with the group you want. The groups are listed in the
+    next table.
+
+4. **Run the refresh:**
+
+        .\.venv\Scripts\python.exe refresh.py bobcat
+
+    Leave the window open until it says **"Done"**. It prints each brand's
+    dealer count before and after. If something failed, the workbook is put
+    back as it was, and you can stop here.
+
+5. **Check the result.** Open the workbook, look at the refreshed brand's
+   sheet, then close Excel again. A small change in counts is normal. A big
+   drop usually means the website blocked the searches, not that dealers
+   closed.
+
+6. **Update the date** on the "Data last refreshed" line at the top of this
+   README, and the dealer total if it changed.
+
+7. **Upload your changes to GitHub:**
+
+        git status
+        git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx README.md
+        git commit -m "Refresh bobcat dealers"
+        git push
+
+    `git status` lists what changed. Only add the files listed above, unless
+    you also changed code on purpose. Run files, logs and backups are ignored
+    by Git automatically.
+
+8. **Tell the team you are done,** so they can run `git pull` and get the
+   new data.
+
+**To refresh everything,** run steps 3 and 4 once for each group, then do
+steps 5 to 8 once at the end. All four groups take about 50 minutes.
 
 ### How the pieces fit together
 
@@ -519,12 +624,17 @@ See `powerbi\POWER_BI_GUIDE.md`.
 | A locator returns HTTP 403 or times out | The manufacturer or the network may block it. Check `*_output\collection_issues.csv` and the relevant `*_log.txt`. Re-run later or from another network. |
 | `refresh.py` says "Too few dealers came back" | The website blocked or failed the searches. The workbook was restored. Try again later or from another network. |
 | Yanmar says "live refresh failed" and uses saved data | The collector drives Microsoft Edge. Check that Edge opens normally, and do not close the Edge window it opens. |
+| `git` is not recognized | Git is not installed, or PowerShell was open during the install. Install it (section 5, step 3), then close and reopen PowerShell. |
+| `git clone` says "Repository not found" | You have not accepted the GitHub invitation yet, or you signed in with a different account. Check your email for the invitation (section 5, step 1). |
+| `git pull` says "Your local changes would be overwritten" | You changed the workbook without pushing. To keep your changes, commit and push them first (section 9). To throw them away, run `git restore Dealer_Locations_core_oems_NA_expanded.xlsx`, then `git pull` again. |
+| `git push` says "rejected" or "fetch first" | Someone pushed before you. Run `git pull`, then `git push` again. If it reports a conflict on the workbook, stop and agree with them which version to keep. |
 | `git pull` or `git push` reports a conflict on the workbook | Someone else changed it at the same time. Agree which version to keep. Do not force-push. |
 | A file name starts with `~$` | Excel's temporary lock file. Ignore it. It disappears when Excel closes. |
 
-**If you break the workbook:** close Excel, then copy the newest backup from
-`archive\previous_workbooks\` over `Dealer_Locations_core_oems_NA_expanded.xlsx`.
-With Git, `git restore Dealer_Locations_core_oems_NA_expanded.xlsx` also works.
+**If you break the workbook:** close Excel, then run
+`git restore Dealer_Locations_core_oems_NA_expanded.xlsx`. It brings back the
+last version you pulled or committed. You can also copy the newest backup from
+`archive\previous_workbooks\` over the workbook.
 
 ---
 
@@ -545,5 +655,6 @@ Anton Motiashov: antonmotiashov@gmail.com
   sample of dealers before quoting coverage numbers.
 - Older, unused workbooks (`data.xlsx`, `Dealer_Data_Normalized*.xlsx`, the
   pre-merge locator workbooks and a copy of the main workbook with Linde) are
-  in `archive\previous_workbooks\` in the zip.
+  in `archive\previous_workbooks\` on the project owner's computer. They are
+  not on GitHub.
 - Follow each manufacturer's website terms and keep request rates low.

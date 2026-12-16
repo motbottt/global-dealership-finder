@@ -6,29 +6,40 @@ manufacturers' "Find a Dealer" websites (19 manufacturers so far, 22,446
 locations) into one Excel workbook. The goal is three dashboards. Products per
 dealer are the next step.
 
-You do NOT need Git or GitHub. Everything is in this folder.
+The project is shared through a private GitHub repository:
+    https://github.com/BCTAnton/cat-global-dealers
 
-Read README.pdf (or README.md) first: sections 1 to 5 explain the project, the
-goal, where it stands, the next steps, and your first day.
+Read README.md first (GitHub shows it on the repository's front page).
+Section 5 is your first day. Section 9 is how to update the dealer data.
 
-Quick start:
-1. Install Python 3.15 from https://www.python.org/downloads/
+First-time setup:
+1. Send your GitHub username to the project owner and accept the email
+   invitation from GitHub.
+
+2. Install Python 3.15 from https://www.python.org/downloads/
    During install, tick "Add python.exe to PATH".
 
-2. Make sure this folder is on your own computer, for example
-   C:\Users\<you>\cat-global-dealers
-   Do not use it from inside the zip, from OneDrive or from a synced SharePoint folder.
+3. Install Git. In PowerShell run:
+       winget install --id Git.Git -e
+   Then close PowerShell and open it again.
 
-3. Double-click setup.bat. It needs internet and takes a few minutes.
-   It should end with "Setup complete."
+4. Download the project and set it up:
+       cd $env:USERPROFILE
+       git clone https://github.com/BCTAnton/cat-global-dealers.git
+       cd cat-global-dealers
+       .\setup.bat
+   setup.bat needs internet, takes a few minutes and should end with
+   "Setup complete."
 
-4. The dealer data is in Dealer_Locations_core_oems_NA_expanded.xlsx.
-
-5. To update the data for a group of brands, close Excel, open PowerShell in this
-   folder (click the File Explorer address bar, type powershell, press Enter) and run:
-       .venv\Scripts\python.exe refresh.py bobcat --dry-run
-       .venv\Scripts\python.exe refresh.py bobcat
+Updating the dealer data (close Excel first, and only one person at a time):
+       git pull
+       .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
+       .\.venv\Scripts\python.exe refresh.py bobcat
+       git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx README.md
+       git commit -m "Refresh bobcat dealers"
+       git push
    The groups are bobcat, construction, yanmar-case and ground-maintenance.
-   It backs up the workbook first and restores it if something goes wrong.
+   refresh.py backs up the workbook first and restores it if something goes
+   wrong.
 
 Questions: Anton Motiashov, antonmotiashov@gmail.com
