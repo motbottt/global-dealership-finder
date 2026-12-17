@@ -67,11 +67,12 @@ workbook on purpose.
 The data is meant to feed three Power BI dashboards. If you have screenshots of
 the examples, keep them in `docs\dashboard_examples\`.
 
-**Power BI data and guide:** `build_powerbi_data.py` turns the main workbook
+**Power BI data and report:** `build_powerbi_data.py` turns the main workbook
 into `powerbi\Dealer_Dashboard_Data.xlsx`, a file shaped for Power BI.
-`refresh.py` rebuilds it automatically. `powerbi\POWER_BI_GUIDE.md` (and
-`POWER_BI_GUIDE.pdf`) walks through building Dashboard 1 step by step, with
-numbers to check your result against.
+`refresh.py` rebuilds it automatically. The Power BI report in
+`powerbi\DealerDashboards\` reads that file (section 9, "Open the Power BI
+report"). The same three dashboards also exist as an HTML page,
+`dashboards\index.html`.
 
 ### Dashboard 1: Channel Location Overview
 
@@ -89,7 +90,7 @@ also sell Bad Boy), and Products.
 | Location filter | Ready: state/province names are cleaned in the Power BI data |
 | Dealer count | Ready: each physical location counted once (17,874 locations) |
 | Products filter | **Partly ready:** shows each manufacturer's own product labels until products are standardized (see section 4) |
-| Power BI build guide | Ready: `powerbi\POWER_BI_GUIDE.md` |
+| Power BI page | Done: in `powerbi\DealerDashboards\` |
 
 ### Dashboard 2: Manufacturer Overlap
 
@@ -134,8 +135,9 @@ gained or lost the most locations.
 - **Co-location:** 7,967 rows list the other manufacturers sold at the same
   location. The 22,446 listings make up 17,874 physical locations, and 3,395 of
   those sell more than one of our 19 brands.
-- **Power BI data** (`build_powerbi_data.py`) and a step-by-step guide for
-  Dashboard 1 (`powerbi\POWER_BI_GUIDE.md`).
+- **Power BI data** (`build_powerbi_data.py`) and an editable **Power BI
+  report** (`powerbi\DealerDashboards\`) with the Channel Location Overview and
+  Manufacturer Overlap pages.
 - **One-command refresh** (`refresh.py`). It backs up the workbook first, and
   if anything fails it puts the workbook back.
 - **Interactive HTML dashboards** (`build_dashboards.py`) for all three
@@ -647,8 +649,28 @@ Selling Brand, Snapshot Listings, First Snapshot Listings, Latest Snapshot
 Listings and Listing Change.
 
 **After a data refresh** (`refresh.py`), open the report and click **Refresh**
-to load the new numbers. Check them against `powerbi\POWER_BI_GUIDE.md`,
-section 7.
+to load the new numbers.
+
+**Check that it works.** On the Channel Location Overview page, set the
+slicers and compare the Dealer Count card with these numbers from the
+11 December 2026 data. After a new refresh, the numbers change a little.
+
+| Slicers | Dealer Count should be |
+|---|---|
+| Nothing selected | 17,874 |
+| Manufacturers = Kubota | 1,154 |
+| Manufacturers = Kubota, Overlap With = Bad Boy | 43 |
+| Manufacturers = Kubota, Overlap With = Bad Boy, Location = Indiana | 6 |
+| Manufacturers = Bobcat | 2,574 |
+| Manufacturers = Bobcat, Overlap With = Toro | 276 |
+
+If the numbers are higher, check in **Model view** that the three
+relationships from `Locations` have **Cross filter direction: Both**.
+
+**If the map is blank or missing:** go to **File** > **Options and settings** >
+**Options** > **Global** > **Security**, tick **Use Map and Filled Map visuals**
+and **Use Azure Map visual**, then restart Power BI. If those options are
+greyed out, your IT admin has turned maps off.
 
 To get a single `.pbix` file to send someone, use **File** > **Save as** and
 choose the `.pbix` type.
@@ -661,7 +683,6 @@ choose the `.pbix` type.
 
 It writes `powerbi\Dealer_Dashboard_Data.xlsx` from the main workbook.
 `refresh.py` does this automatically. Afterwards, click **Refresh** in Power BI.
-See `powerbi\POWER_BI_GUIDE.md`.
 
 ### Rebuild the HTML dashboards
 
@@ -713,6 +734,9 @@ browser, even offline. It is about 6 MB.
 | `git push` says "rejected" or "fetch first" | Someone pushed before you. Run `git pull`, then `git push` again. If it reports a conflict on the workbook, stop and agree with them which version to keep. |
 | `git pull` or `git push` reports a conflict on the workbook | Someone else changed it at the same time. Agree which version to keep. Do not force-push. |
 | A file name starts with `~$` | Excel's temporary lock file. Ignore it. It disappears when Excel closes. |
+| Power BI says "Could not find a part of the path" or "Could not find file" when refreshing | The `ProjectFolder` parameter points to the wrong folder. Set it in **Transform data** > **Edit parameters** to the folder that contains `README.md` (section 9, "Open the Power BI report"). |
+| Power BI cards show "(Blank)" | The data has not been loaded yet. Click **Refresh** on the Home ribbon. |
+| Power BI won't open the `.pbip` file | Update Power BI Desktop. Older versions cannot open Power BI Projects. |
 
 **If you break the workbook:** close Excel, then run
 `git restore Dealer_Locations_core_oems_NA_expanded.xlsx`. It brings back the

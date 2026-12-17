@@ -57,6 +57,17 @@ change. History grows with each refresh.
 
 ![Channel History dashboard](docs/images/dashboard_history.png)
 
+### Power BI version
+
+The Channel Location Overview and Manufacturer Overlap dashboards also exist
+as an editable Power BI report,
+[`powerbi/DealerDashboards/DealerDashboards.pbip`](powerbi/DealerDashboards).
+To use it, clone the repository, open the `.pbip` file in
+[Power BI Desktop](https://www.microsoft.com/power-platform/products/power-bi/desktop)
+(free, Windows only), set the `ProjectFolder` parameter to your clone if it
+is in a different folder, and click **Refresh**.
+[`docs/HANDBOOK.md`](docs/HANDBOOK.md), section 9, has the full steps.
+
 ---
 
 ## The business question
@@ -154,8 +165,7 @@ person can check them. Every match records *why* it matched. This step turned
   overlap, snapshot change). The Channel Location Overview and Manufacturer
   Overlap pages are built. The Channel History page is left empty until more
   snapshots exist. Because it is plain text, the whole report is
-  version-controlled in Git. There is also a step-by-step build guide in
-  [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md).
+  version-controlled in Git.
 
 ### 6. Data quality checks in practice
 
@@ -240,7 +250,7 @@ normalize_dealer_products.py product taxonomy mapping
 config/                      taxonomy, manufacturer registry, locator settings
 dashboards/                  dashboard page, its template, snapshot history
 tests/                       116 unit tests
-powerbi/                     Power BI data file, report (DealerDashboards/) and build guide
+powerbi/                     Power BI data file and report (DealerDashboards/)
 docs/HANDBOOK.md             full operating manual
 docs/images/                 dashboard screenshots
 ```
@@ -255,11 +265,13 @@ cd global-dealership-finder
 .\setup.bat                                          # creates .venv, installs packages, runs tests
 .\.venv\Scripts\python.exe refresh.py bobcat --dry-run   # preview a refresh, no web requests
 .\.venv\Scripts\python.exe build_dashboards.py           # rebuild dashboards/index.html
+start powerbi\DealerDashboards\DealerDashboards.pbip     # open the Power BI report
 ```
 
 [`docs/HANDBOOK.md`](docs/HANDBOOK.md) is the full manual, also available as
 a [PDF](docs/HANDBOOK.pdf). It covers setup, the workbook layout, every
-script and troubleshooting.
+script and troubleshooting. For a quick overview, see the
+[one-page summary](docs/ONE_PAGE_SUMMARY.md) ([PDF](docs/ONE_PAGE_SUMMARY.pdf)).
 
 ## What's next
 
