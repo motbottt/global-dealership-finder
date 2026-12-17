@@ -4,5 +4,8 @@ requests>=2.32
 pyproj>=3.7
 pyshp>=3.0
 shapely>=2.1
-# Only needed to re-collect Yanmar (probe\ investigation scripts and collect_yanmar_case.py)
+# Supplies plotly.js for the HTML dashboards (build_dashboards.py)
+plotly>=6.0
+# Needed to re-collect Yanmar (collect_yanmar_case.py, probe\ scripts) and for
+# dashboard screenshots (build_dashboards.py --screenshots)
 playwright>=1.50

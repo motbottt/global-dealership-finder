@@ -20,6 +20,8 @@ archive/
 *.xls
 *.sqlite
 *.csv
+# Dashboard history: small per-state counts for each snapshot date
+!dashboards/data/snapshot_counts.csv
 *_output/
 dealer_intelligence_pilot_final/
 

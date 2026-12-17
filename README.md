@@ -3,14 +3,15 @@
 **A Python data pipeline that maps the North American dealer networks of 19
 equipment manufacturers.** It collects every dealer location from each
 manufacturer's public "Find a Dealer" website, cleans and enriches the
-records, links dealers that sell more than one brand, and publishes an
-analysis-ready dataset for Power BI.
+records, links dealers that sell more than one brand, and publishes
+interactive dashboards and an analysis-ready dataset for Power BI.
 
 ![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
-![Tests](https://img.shields.io/badge/tests-108%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-116%20passing-brightgreen)
 
 | | |
 |---|---|
@@ -18,8 +19,43 @@ analysis-ready dataset for Power BI.
 | **Unique physical locations** (after de-duplication across brands) | 17,874 |
 | **Locations selling 2+ of the tracked brands** | 3,395 |
 | **Manufacturers** | 19, across the US, Canada and Mexico |
-| **Codebase** | ~13,500 lines of Python, 108 automated tests |
+| **Codebase** | ~13,800 lines of Python, 116 automated tests |
 | **Data as of** | 11 December 2026 |
+
+---
+
+## Dashboards
+
+Three interactive dashboards, built from the collected data with
+`build_dashboards.py`. They are all in one self-contained page,
+[`dashboards/index.html`](dashboards/index.html). Download it and open it in
+any browser. It works offline.
+
+### 1. Channel Location Overview
+
+Where every dealer is, and which sell more than one brand. Filters for
+manufacturer, "overlap with" (for example, Kubota dealers that also sell Bad
+Boy), country and state update the map, KPIs, charts and dealer table.
+
+![Channel Location Overview dashboard](docs/images/dashboard_overview.png)
+
+### 2. Manufacturer Overlap
+
+Pick "our" brand and see its dealers split into exclusive and shared sites,
+which competitors share them most, and a brand-by-brand overlap matrix. For
+Bobcat, 35.6% of its 2,574 locations also sell a tracked competitor. Toro is
+the most common one, at 276 locations.
+
+![Manufacturer Overlap dashboard](docs/images/dashboard_overlap.png)
+
+### 3. Channel History
+
+Dealer counts by manufacturer and state between any two saved snapshots, with
+gains and losses. Only two snapshots exist so far, one day apart, so the page
+says plainly that those differences reflect collection coverage, not market
+change. History grows with each refresh.
+
+![Channel History dashboard](docs/images/dashboard_history.png)
 
 ---
 
@@ -105,9 +141,24 @@ person can check them. Every match records *why* it matched. This step turned
   for a dealer-intelligence database. It covers dealers, dealer groups,
   manufacturers and aliases, equipment categories, source records and
   extraction evidence, and scraping-run logs.
-- **Dashboard plan:** three dashboards (Channel Location Overview,
-  Manufacturer Overlap, Channel History). There is a step-by-step build guide
-  in [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md).
+- **Interactive dashboards** (`build_dashboards.py`): the three dashboards
+  above, as one self-contained HTML page. Python prepares a compact columnar
+  dataset and a precomputed brand-overlap matrix. Plotly.js and plain
+  JavaScript do the filtering in the browser, so no server is needed. The
+  history tab reads a versioned snapshot table
+  (`dashboards/data/snapshot_counts.csv`) that grows with every refresh.
+- **Power BI:** the same data model also supports Power BI. There is a
+  step-by-step build guide in
+  [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md).
+
+### 6. Data quality checks in practice
+
+Building the history dashboard surfaced a real data problem. The older
+snapshot still had garbled accented state names ("Nuevo La©On" for Nuevo
+León), which showed up as fake gains and losses for Mexican states. I fixed
+it by applying the same correction log used to clean the main workbook. This
+kind of check, comparing snapshots and asking why a number moved, is where
+most data bugs show up.
 
 ---
 
@@ -121,6 +172,8 @@ flowchart LR
     D --> E[Entity resolution<br/>match_colocated_dealers.py]
     E --> F[BI model<br/>build_powerbi_data.py]
     F --> G[Power BI]
+    F --> I[HTML dashboards<br/>build_dashboards.py]
+    S[(Snapshot history<br/>snapshot_counts.csv)] --> I
     C --> H[(SQLite<br/>dealer_intelligence.py)]
     R{{refresh.py<br/>backup + rollback}} -.runs.-> B & D & E & F
 ```
@@ -149,8 +202,8 @@ flowchart LR
 | Collection | requests, Windows `curl.exe` (uses the corporate certificate store), Playwright with Microsoft Edge |
 | Geospatial | Shapely (`STRtree` spatial index), pyproj, pyshp |
 | Storage | Excel (main dataset), SQLite (normalized schema) |
-| BI | Power BI |
-| Testing | `unittest`, 108 tests |
+| Visualization | Plotly.js with JavaScript filters (HTML dashboards), Power BI (data model and guide) |
+| Testing | `unittest`, 116 tests |
 | Config | JSON (equipment taxonomy, manufacturer registry, locator settings) |
 
 ## Data quality and limitations
@@ -175,12 +228,15 @@ refresh.py                   one-command refresh with backup and rollback
 fill_counties.py             offline geospatial county lookup
 match_colocated_dealers.py   cross-brand entity resolution
 build_powerbi_data.py        Power BI data model
+build_dashboards.py          interactive HTML dashboards and history snapshots
 dealer_intelligence.py       SQLite import and exports (schema.sql)
 normalize_dealer_products.py product taxonomy mapping
 config/                      taxonomy, manufacturer registry, locator settings
-tests/                       108 unit tests
+dashboards/                  dashboard page, its template, snapshot history
+tests/                       116 unit tests
 powerbi/                     Power BI data file and build guide
 docs/HANDBOOK.md             full operating manual
+docs/images/                 dashboard screenshots
 ```
 
 ## Run it
@@ -192,6 +248,7 @@ git clone https://github.com/motbottt/global-dealership-finder.git
 cd global-dealership-finder
 .\setup.bat                                          # creates .venv, installs packages, runs tests
 .\.venv\Scripts\python.exe refresh.py bobcat --dry-run   # preview a refresh, no web requests
+.\.venv\Scripts\python.exe build_dashboards.py           # rebuild dashboards/index.html
 ```
 
 [`docs/HANDBOOK.md`](docs/HANDBOOK.md) is the full manual, also available as
@@ -203,7 +260,7 @@ script and troubleshooting.
 - Map products for the remaining manufacturers to the common taxonomy.
 - Take monthly dated snapshots to build the dealer-network history.
 - Add collectors for forklift manufacturers (Toyota, Crown, Raymond and others).
-- Build the three Power BI dashboards on the existing data model.
+- Build a Power BI version of the dashboards on the existing data model.
 
 ---
 

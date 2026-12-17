@@ -12,6 +12,8 @@ README.md is the project overview. docs\HANDBOOK.md (or docs\HANDBOOK.pdf) is
 the full manual: section 5 is your first day, section 9 is how to update the
 dealer data.
 
+Dashboards: double-click dashboards\index.html to open them in your browser.
+
 First-time setup:
 1. Install Python 3.15 from https://www.python.org/downloads/
    During install, tick "Add python.exe to PATH".
@@ -32,7 +34,8 @@ Updating the dealer data (close Excel first, and only one person at a time):
        git pull
        .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
        .\.venv\Scripts\python.exe refresh.py bobcat
-       git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx README.md docs/HANDBOOK.md
+       .\.venv\Scripts\python.exe build_dashboards.py --save-snapshot 2027-01-15 --label "Bobcat refresh" --screenshots
+       git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx dashboards docs/images README.md docs/HANDBOOK.md
        git commit -m "Refresh bobcat dealers"
        git push
    The groups are bobcat, construction, yanmar-case and ground-maintenance.

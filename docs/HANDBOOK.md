@@ -117,7 +117,7 @@ gained or lost the most locations.
 | Needs | Status |
 |---|---|
 | Dealer count by manufacturer and state at one date | Ready |
-| The same counts at several dates (history) | **Not started.** There are only two points so far: the first collection (9 to 10 December 2026) and the refresh (11 December 2026), saved in `archive\previous_workbooks\`. History builds up only by refreshing regularly and keeping a dated copy each time (see section 4). |
+| The same counts at several dates (history) | **Started.** `dashboards\data\snapshot_counts.csv` holds listings per manufacturer and state for two snapshots: the first collection (10 December 2026) and the refresh (11 December 2026). History builds up by saving a snapshot after each refresh (section 4, step 2). |
 
 ---
 
@@ -138,7 +138,9 @@ gained or lost the most locations.
   Dashboard 1 (`powerbi\POWER_BI_GUIDE.md`).
 - **One-command refresh** (`refresh.py`). It backs up the workbook first, and
   if anything fails it puts the workbook back.
-- **Easy setup** (`setup.bat`) and **108 automated tests**.
+- **Interactive HTML dashboards** (`build_dashboards.py`) for all three
+  dashboards in `dashboards\index.html`, with screenshots in `docs\images\`.
+- **Easy setup** (`setup.bat`) and **116 automated tests**.
 
 ### Rows and product data per manufacturer
 
@@ -167,9 +169,11 @@ gained or lost the most locations.
 ### Not done yet
 
 - **Products** (section 4, step 1). This is the main gap.
-- **History** for the Channel History dashboard.
-- **The dashboards themselves.** The data and guide for Dashboard 1 are ready.
-  The report still has to be built in Power BI Desktop.
+- **History** for the Channel History dashboard. Two snapshots exist, one day
+  apart, so the trend is not meaningful yet.
+- **The Power BI version of the dashboards.** The HTML dashboards are done. The
+  data and guide for a Power BI Dashboard 1 are ready, and the report still has
+  to be built in Power BI Desktop.
 
 ---
 
@@ -213,13 +217,18 @@ Excavator*, *Zero-Turn Mower*, *UTV*, *Forklift*.
 
 ### Step 2: Start building history
 
-Each time you refresh, keep a dated copy of the workbook, for example in a
-`history\` folder as `2027-01_Dealer_Locations.xlsx`. Monthly or quarterly is
-enough. Git ignores this folder because of the `*.xlsx` rule in `.gitignore`,
-so the copies stay on your computer. Every pushed version of the main workbook
-is also kept in the GitHub history, so older versions can be recovered from
-there. The Channel History dashboard compares those copies by manufacturer
-and state. Without regular snapshots, this dashboard cannot be built.
+After each refresh, save a snapshot of the counts. Monthly or quarterly is
+enough:
+
+    .\.venv\Scripts\python.exe build_dashboards.py --save-snapshot 2027-01-15 --label "January refresh"
+
+This adds the workbook's listings per manufacturer and state to
+`dashboards\data\snapshot_counts.csv`, which is on GitHub, and rebuilds the
+dashboards. Running it again for the same date replaces that date's counts.
+The Channel History dashboard compares any two saved snapshots.
+
+Every pushed version of the main workbook is also kept in the GitHub history,
+so a full older workbook can be recovered from there if needed.
 
 ### Step 3: Clean up state and province names
 
@@ -241,12 +250,16 @@ are good templates: `collect_na_ce_locations.py` for locators that return a
 full list or a radius search, and `collect_ground_maintenance.py` for grid
 searches.
 
-### Step 5: Build the three dashboards
+### Step 5: Build the three dashboards in Power BI
+
+The three dashboards already exist as an interactive HTML page,
+`dashboards\index.html` (section 9, "Rebuild the HTML dashboards"). A Power BI
+version is still useful for people who work in Power BI.
 
 Use `powerbi\Dealer_Dashboard_Data.xlsx` as the Power BI data source, not the
 main workbook. It already has one row per physical location plus the filter
 tables. Start with `powerbi\POWER_BI_GUIDE.md` for Dashboard 1. The same tables
-support Dashboard 2. Dashboard 3 needs history first (step 2).
+support Dashboard 2. For Dashboard 3, load `dashboards\data\snapshot_counts.csv`.
 
 ---
 
@@ -437,8 +450,9 @@ if you need them. They can be shared through SharePoint or Teams.
 | Folder | Contents |
 |---|---|
 | `config\` | Settings in JSON: equipment categories, manufacturer list, locator notes |
-| `tests\` | Automated tests (108 at the time of writing) |
-| `docs\` | `REFERENCE.md`, the detailed notes on every script |
+| `tests\` | Automated tests (116 at the time of writing) |
+| `docs\` | This handbook, `REFERENCE.md` (the detailed notes on every script) and `images\` (dashboard screenshots) |
+| `dashboards\` | `index.html` (the HTML dashboards), `template.html` (its layout and code) and `data\snapshot_counts.csv` (history snapshots) |
 | `powerbi\` | The Power BI data file, the Power BI guide, and your `.pbix` report once you build it |
 | `*_output\` | Results from each collector run (CSV files, logs) |
 | `boundaries_cache\` | Map boundary files for the county lookup, downloaded on the first `fill_counties.py` run |
@@ -495,14 +509,18 @@ so one person's work would have to be thrown away.
    drop usually means the website blocked the searches, not that dealers
    closed.
 
-6. **Update the date** on the "Data last refreshed" line at the top of this
-   handbook and the "Data as of" line in `README.md`, and the dealer totals
-   if they changed.
+6. **Rebuild the dashboards and update the dates.** Save a history snapshot
+   with today's date and rebuild the dashboards and their screenshots:
+
+        .\.venv\Scripts\python.exe build_dashboards.py --save-snapshot 2027-01-15 --label "Bobcat refresh" --screenshots
+
+    Then update the "Data last refreshed" line at the top of this handbook and
+    the "Data as of" line in `README.md`, and the dealer totals if they changed.
 
 7. **Upload your changes to GitHub:**
 
         git status
-        git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx README.md docs/HANDBOOK.md
+        git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx dashboards docs/images README.md docs/HANDBOOK.md
         git commit -m "Refresh bobcat dealers"
         git push
 
@@ -609,6 +627,31 @@ brand-research workbook (section 4, step 1).
 It writes `powerbi\Dealer_Dashboard_Data.xlsx` from the main workbook.
 `refresh.py` does this automatically. Afterwards, click **Refresh** in Power BI.
 See `powerbi\POWER_BI_GUIDE.md`.
+
+### Rebuild the HTML dashboards
+
+```powershell
+.\.venv\Scripts\python.exe .\build_dashboards.py                 # rebuild dashboards\index.html
+.\.venv\Scripts\python.exe .\build_dashboards.py --screenshots   # also update docs\images\*.png
+.\.venv\Scripts\python.exe .\build_dashboards.py --save-snapshot 2027-01-15 --label "January refresh"
+```
+
+It reads `powerbi\Dealer_Dashboard_Data.xlsx` and
+`dashboards\data\snapshot_counts.csv` and writes one page,
+`dashboards\index.html`, with three tabs: Channel Location Overview,
+Manufacturer Overlap and Channel History. The page is self-contained, because
+the data and the chart library are inside it. Double-click it to open it in any
+browser, even offline. It is about 6 MB.
+
+- `refresh.py` does **not** rebuild the dashboards. Run this after a refresh,
+  with `--save-snapshot` if you want the refresh in the history.
+- `--screenshots` uses Microsoft Edge (through Playwright) to save one PNG per
+  tab for the README.
+- To change the layout, colours or charts, edit `dashboards\template.html` and
+  rebuild. Do not edit `index.html` directly, because it is overwritten.
+- GitHub shows `.html` files as source code. To view the page, download it, or
+  publish the repository with GitHub Pages (**Settings > Pages**). GitHub Pages
+  on a free account needs a public repository.
 
 ### Rebuild the pilot dealer database
 

@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Dealership Finder: Dealer Network Dashboards</title>
+<script>__PLOTLY_JS__</script>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+    --blue: #2563eb; --orange: #f59e0b; --grey: #9ca3af; --green: #16a34a; --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+         background: var(--bg); color: var(--ink); font-size: 14px; }
+  header { background: #111827; color: #fff; padding: 18px 28px 0; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  header p { margin: 4px 0 14px; color: #cbd5e1; font-size: 13px; }
+  nav { display: flex; gap: 4px; }
+  nav a { color: #cbd5e1; text-decoration: none; padding: 10px 16px; border-radius: 8px 8px 0 0;
+          font-weight: 600; font-size: 14px; }
+  nav a.active { background: var(--bg); color: var(--ink); }
+  main { padding: 20px 28px 32px; }
+  section { display: none; }
+  section.active { display: block; }
+  .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 16px; }
+  .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px;
+                   color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  select { min-width: 200px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+           background: #fff; font-size: 14px; color: var(--ink); }
+  button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+           cursor: pointer; font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border-radius: 10px; padding: 14px 18px; border: 1px solid var(--line); }
+  .kpi .v { font-size: 28px; font-weight: 700; }
+  .kpi .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+            font-weight: 600; margin-top: 2px; }
+  .kpi .s { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .grid { display: grid; gap: 14px; }
+  .g-2-1 { grid-template-columns: 2fr 1fr; }
+  .g-1-1 { grid-template-columns: 1fr 1fr; }
+  .card { background: var(--card); border-radius: 10px; padding: 12px 14px; border: 1px solid var(--line);
+          min-width: 0; }
+  .card h3 { margin: 2px 4px 6px; font-size: 14px; font-weight: 600; }
+  .card .sub { margin: 0 4px 6px; color: var(--muted); font-size: 12px; }
+  .chart { width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .table-wrap { max-height: 360px; overflow: auto; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 14px;
+          color: #78350f; font-size: 13px; margin-bottom: 16px; }
+  footer { color: var(--muted); font-size: 12px; padding: 0 28px 24px; }
+  footer a { color: var(--blue); }
+  .pill { display: inline-block; background: #eef2ff; color: #3730a3; border-radius: 999px;
+          padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 12px; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } .g-2-1, .g-1-1 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>North American Equipment Dealer Networks</h1>
+  <p id="subtitle"></p>
+  <nav>
+    <a href="#overview" data-tab="overview">Channel Location Overview</a>
+    <a href="#overlap" data-tab="overlap">Manufacturer Overlap</a>
+    <a href="#history" data-tab="history">Channel History</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Dashboard 1 -->
+  <section id="tab-overview">
+    <div class="filters">
+      <label>Manufacturer <select id="ov-brand"></select></label>
+      <label>Overlap with <select id="ov-overlap"></select></label>
+      <label>Country <select id="ov-country"></select></label>
+      <label>State / province <select id="ov-state"></select></label>
+      <button id="ov-reset">Reset filters</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="ov-k-loc"></div><div class="l">Dealer locations</div><div class="s">physical sites, de-duplicated</div></div>
+      <div class="kpi"><div class="v" id="ov-k-list"></div><div class="l">Manufacturer listings</div><div class="s">one per brand per site</div></div>
+      <div class="kpi"><div class="v" id="ov-k-multi"></div><div class="l">Multi-brand locations</div><div class="s" id="ov-k-multi-s"></div></div>
+      <div class="kpi"><div class="v" id="ov-k-states"></div><div class="l">States / provinces</div><div class="s">with at least one location</div></div>
+    </div>
+    <div class="grid g-2-1">
+      <div class="card"><h3>Dealer locations</h3><p class="sub">Orange: sells 2 or more of the tracked brands. Blue: one brand.</p><div id="ov-map" class="chart" style="height:520px"></div></div>
+      <div class="card"><h3 id="ov-brands-title">Locations by manufacturer</h3><p class="sub" id="ov-brands-sub"></p><div id="ov-brands" class="chart" style="height:520px"></div></div>
+    </div>
+    <div class="grid g-1-1" style="margin-top:14px">
+      <div class="card"><h3>Top 15 states and provinces</h3><div id="ov-states" class="chart" style="height:380px"></div></div>
+      <div class="card"><h3>Dealers</h3><p class="sub" id="ov-table-sub"></p>
+        <div class="table-wrap"><table><thead><tr><th>Dealer</th><th>City</th><th>State</th><th>Manufacturers</th></tr></thead><tbody id="ov-table"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- Dashboard 2 -->
+  <section id="tab-overlap">
+    <div class="filters">
+      <label>Our brand <select id="ol-brand"></select></label>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="ol-k-ours"></div><div class="l">Our dealer locations</div></div>
+      <div class="kpi"><div class="v" id="ol-k-shared"></div><div class="l">Shared with a competitor</div><div class="s" id="ol-k-shared-s"></div></div>
+      <div class="kpi"><div class="v" id="ol-k-top"></div><div class="l">Most-shared competitor</div><div class="s" id="ol-k-top-s"></div></div>
+      <div class="kpi"><div class="v" id="ol-k-comp"></div><div class="l">Competitor-only locations</div><div class="s">sites without our brand</div></div>
+    </div>
+    <div class="grid g-2-1">
+      <div class="card"><h3>Dealership type</h3><p class="sub">Blue: our brand only. Orange: our brand plus a competitor. Grey: competitors only.</p><div id="ol-map" class="chart" style="height:520px"></div></div>
+      <div class="card"><h3>Competitors sold at our locations</h3><p class="sub">Number of our locations that also carry each brand</p><div id="ol-bar" class="chart" style="height:520px"></div></div>
+    </div>
+    <div class="grid g-1-1" style="margin-top:14px">
+      <div class="card"><h3>Brand overlap matrix</h3><p class="sub">Percent of the row brand's locations that also sell the column brand</p><div id="ol-matrix" class="chart" style="height:560px"></div></div>
+      <div class="card"><h3>Our locations by state: exclusive vs shared</h3><p class="sub">Top 15 states and provinces</p><div id="ol-states" class="chart" style="height:560px"></div></div>
+    </div>
+  </section>
+
+  <!-- Dashboard 3 -->
+  <section id="tab-history">
+    <div class="note" id="hi-note"></div>
+    <div class="filters">
+      <label>From snapshot <select id="hi-from"></select></label>
+      <label>To snapshot <select id="hi-to"></select></label>
+      <label>Manufacturer <select id="hi-brand"></select></label>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="hi-k-from"></div><div class="l" id="hi-k-from-l"></div></div>
+      <div class="kpi"><div class="v" id="hi-k-to"></div><div class="l" id="hi-k-to-l"></div></div>
+      <div class="kpi"><div class="v" id="hi-k-net"></div><div class="l">Net change in listings</div><div class="s" id="hi-k-net-s"></div></div>
+      <div class="kpi"><div class="v" id="hi-k-moved"></div><div class="l">Manufacturers that changed</div><div class="s" id="hi-k-moved-s"></div></div>
+    </div>
+    <div class="grid g-1-1">
+      <div class="card"><h3>Dealer listings by manufacturer</h3><div id="hi-bars" class="chart" style="height:520px"></div></div>
+      <div class="card"><h3>Change by manufacturer</h3><div id="hi-change" class="chart" style="height:520px"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3 id="hi-states-title">Largest state changes</h3><p class="sub">States and provinces that gained or lost the most listings between the two snapshots</p><div id="hi-states" class="chart" style="height:420px"></div></div>
+  </section>
+</main>
+
+<footer>
+  Source: each manufacturer's public dealer locator, collected by the
+  <a href="https://github.com/motbottt/global-dealership-finder">Global Dealership Finder</a> pipeline.
+  Co-located means two brands share an address, not that they share an owner. Coverage is best-effort, not a census.
+  <span id="built"></span>
+</footer>
+
+<script>
+const D = __DASHBOARD_DATA__;
+window.dashboardReady = {};
+
+const C = { blue: "#2563eb", orange: "#f59e0b", grey: "#9ca3af", green: "#16a34a", red: "#dc2626", ink: "#1f2937" };
+const fmt = n => n.toLocaleString("en-US");
+const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "0%";
+const $ = id => document.getElementById(id);
+const CONFIG = { displaylogo: false, responsive: true,
+                 modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"] };
+const FONT = { family: "Segoe UI, system-ui, Arial, sans-serif", size: 12, color: C.ink };
+
+// ---- data -------------------------------------------------------------
+const L = D.loc;
+const LOCS = L.name.map((name, i) => ({
+  name, city: L.city[i], state: L.state[i], country: L.country[i],
+  lat: L.lat[i], lon: L.lon[i], m: L.m[i], n: L.n[i],
+}));
+const B = D.brands, SHORT = D.short;
+const brandIdx = Object.fromEntries(B.map((b, i) => [b, i]));
+
+$("subtitle").textContent =
+  `${fmt(LOCS.length)} dealer locations from ${B.length} manufacturers' public dealer locators ` +
+  `across the United States, Canada and Mexico.`;
+$("built").textContent = `Page built ${D.built}.`;
+
+function fillSelect(el, options, allLabel, value) {
+  el.innerHTML = "";
+  if (allLabel !== null) el.add(new Option(allLabel, ""));
+  options.forEach(o => el.add(typeof o === "string" ? new Option(o, o) : new Option(o.text, o.value)));
+  if (value !== undefined) el.value = value;
+}
+
+const GEO = {
+  scope: "north america", projection: { type: "conic conformal", parallels: [30, 60], rotation: { lon: -100 } },
+  lonaxis: { range: [-168, -52] }, lataxis: { range: [14, 72] },
+  showland: true, landcolor: "#f3f4f6", showlakes: true, lakecolor: "#ffffff", showframe: false,
+  showocean: false, showcountries: true, countrycolor: "#9ca3af",
+  showsubunits: true, subunitcolor: "#d1d5db", showcoastlines: true, coastlinecolor: "#9ca3af",
+  bgcolor: "rgba(0,0,0,0)",
+};
+const MAP_LAYOUT = { margin: { l: 0, r: 0, t: 0, b: 0 }, geo: GEO, font: FONT,
+  legend: { orientation: "h", x: 0, y: 0.02, bgcolor: "rgba(255,255,255,0.8)" }, paper_bgcolor: "rgba(0,0,0,0)" };
+
+function geoTrace(rows, name, color, size, opacity, hover = true) {
+  const pts = rows.filter(r => r.lat !== null && r.lon !== null);
+  return {
+    type: "scattergeo", mode: "markers", name: `${name} (${fmt(rows.length)})`,
+    lat: pts.map(r => r.lat), lon: pts.map(r => r.lon),
+    text: hover ? pts.map(r => `<b>${esc(r.name)}</b><br>${esc(r.city)}, ${esc(r.state)}<br>${r.m.map(i => esc(SHORT[i])).join(", ")}`) : undefined,
+    hoverinfo: hover ? "text" : "skip",
+    marker: { size, color, opacity, line: { width: 0 } },
+  };
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function hbar(el, labels, values, color, extra = {}) {
+  const layout = Object.assign({
+    margin: { l: 150, r: 40, t: 6, b: 30 }, font: FONT, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    xaxis: { gridcolor: "#eef0f3", zeroline: false }, yaxis: { autorange: "reversed", automargin: true },
+    bargap: 0.25, showlegend: false,
+  }, extra.layout || {});
+  const trace = Object.assign({ type: "bar", orientation: "h", x: values, y: labels, marker: { color },
+    text: values.map(v => fmt(v)), textposition: "outside", cliponaxis: false,
+    hovertemplate: "%{y}: %{x:,}<extra></extra>" }, extra.trace || {});
+  Plotly.react(el, [trace], layout, CONFIG);
+}
+
+function topCounts(rows, keyFn, limit) {
+  const c = new Map();
+  rows.forEach(r => { const k = keyFn(r); c.set(k, (c.get(k) || 0) + 1); });
+  return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit);
+}
+
+// ---- Dashboard 1: Channel Location Overview ------------------------------
+const brandOptions = B.map((b, i) => ({ text: SHORT[i], value: b }));
+fillSelect($("ov-brand"), brandOptions, "All manufacturers");
+fillSelect($("ov-overlap"), brandOptions, "Any");
+fillSelect($("ov-country"), ["United States", "Canada", "Mexico"], "All countries");
+
+function stateOptions() {
+  const country = $("ov-country").value;
+  const states = [...new Set(LOCS.filter(r => !country || r.country === country).map(r => r.state))]
+    .filter(s => s && s !== "(unknown)").sort();
+  const keep = $("ov-state").value;
+  fillSelect($("ov-state"), states, "All states and provinces", states.includes(keep) ? keep : "");
+}
+
+function renderOverview() {
+  const b = $("ov-brand").value, o = $("ov-overlap").value, country = $("ov-country").value, state = $("ov-state").value;
+  const bi = b ? brandIdx[b] : -1, oi = o ? brandIdx[o] : -1;
+  const rows = LOCS.filter(r => (bi < 0 || r.m.includes(bi)) && (oi < 0 || r.m.includes(oi)) &&
+                                (!country || r.country === country) && (!state || r.state === state));
+  const multi = rows.filter(r => r.m.length > 1);
+  $("ov-k-loc").textContent = fmt(rows.length);
+  $("ov-k-list").textContent = fmt(rows.reduce((s, r) => s + r.m.length, 0));
+  $("ov-k-multi").textContent = fmt(multi.length);
+  $("ov-k-multi-s").textContent = `${pct(multi.length, rows.length)} of these locations`;
+  $("ov-k-states").textContent = fmt(new Set(rows.map(r => r.state).filter(s => s !== "(unknown)")).size);
+
+  const single = rows.filter(r => r.m.length === 1);
+  Plotly.react("ov-map", [geoTrace(single, "One brand", C.blue, 3.5, 0.55), geoTrace(multi, "Multi-brand", C.orange, 4.5, 0.8)],
+               MAP_LAYOUT, CONFIG);
+
+  const counts = B.map((_, i) => rows.filter(r => r.m.includes(i)).length);
+  const order = counts.map((c, i) => [c, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+  const colors = order.map(([, i]) => (i === bi || i === oi) ? C.ink : C.blue);
+  hbar("ov-brands", order.map(([, i]) => SHORT[i]), order.map(([c]) => c), colors);
+  $("ov-brands-title").textContent = bi >= 0 ? `Brands sold at ${SHORT[bi]} locations` : "Locations by manufacturer";
+  $("ov-brands-sub").textContent = bi >= 0 ? `How many ${SHORT[bi]} locations also carry each brand` : "Each location counts once for every brand it sells";
+
+  const st = topCounts(rows.filter(r => r.state !== "(unknown)"), r => r.state, 15);
+  hbar("ov-states", st.map(x => x[0]), st.map(x => x[1]), C.blue);
+
+  const sorted = [...rows].sort((a, z) => z.m.length - a.m.length || a.name.localeCompare(z.name)).slice(0, 150);
+  $("ov-table").innerHTML = sorted.map(r =>
+    `<tr><td>${esc(r.name)}</td><td>${esc(r.city)}</td><td>${esc(r.state)}</td><td>${r.m.map(i => `<span class="pill">${esc(SHORT[i])}</span>`).join("")}</td></tr>`).join("");
+  $("ov-table-sub").textContent = `Showing ${fmt(sorted.length)} of ${fmt(rows.length)}, most brands first`;
+  window.dashboardReady.overview = true;
+}
+["ov-brand", "ov-overlap", "ov-state"].forEach(id => $(id).addEventListener("change", renderOverview));
+$("ov-country").addEventListener("change", () => { stateOptions(); renderOverview(); });
+$("ov-reset").addEventListener("click", () => {
+  ["ov-brand", "ov-overlap", "ov-country"].forEach(id => $(id).value = ""); stateOptions(); renderOverview();
+});
+stateOptions();
+
+// ---- Dashboard 2: Manufacturer Overlap ----------------------------------
+fillSelect($("ol-brand"), brandOptions, null, B.includes("Bobcat") ? "Bobcat" : B[0]);
+
+function renderMatrix() {
+  const z = D.matrix;
+  const text = z.map(row => row.map(v => v === null ? "" : (v >= 10 ? v.toFixed(0) : "")));
+  Plotly.react("ol-matrix", [{
+    type: "heatmap", z, x: SHORT, y: SHORT, text, texttemplate: "%{text}", textfont: { size: 9 },
+    colorscale: [[0, "#f8fafc"], [0.15, "#bfdbfe"], [0.4, "#60a5fa"], [1, "#1e3a8a"]], zmin: 0, zmax: 60,
+    hovertemplate: "%{z}% of %{y} locations also sell %{x}<extra></extra>", colorbar: { title: { text: "%" }, thickness: 10 },
+    xgap: 1, ygap: 1,
+  }], { margin: { l: 110, r: 10, t: 6, b: 100 }, font: Object.assign({}, FONT, { size: 11 }),
+        xaxis: { tickangle: -45 }, yaxis: { autorange: "reversed" }, paper_bgcolor: "rgba(0,0,0,0)" }, CONFIG);
+}
+
+function renderOverlap() {
+  const bi = brandIdx[$("ol-brand").value];
+  const ours = LOCS.filter(r => r.m.includes(bi));
+  const shared = ours.filter(r => r.m.length > 1);
+  const exclusive = ours.filter(r => r.m.length === 1);
+  const comp = LOCS.filter(r => !r.m.includes(bi));
+  const partners = B.map((_, i) => i === bi ? 0 : ours.filter(r => r.m.includes(i)).length);
+  const order = partners.map((c, i) => [c, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+
+  $("ol-k-ours").textContent = fmt(ours.length);
+  $("ol-k-shared").textContent = fmt(shared.length);
+  $("ol-k-shared-s").textContent = `${pct(shared.length, ours.length)} of our locations`;
+  $("ol-k-top").textContent = order.length ? SHORT[order[0][1]] : "None";
+  $("ol-k-top-s").textContent = order.length ? `at ${fmt(order[0][0])} of our locations` : "";
+  $("ol-k-comp").textContent = fmt(comp.length);
+
+  Plotly.react("ol-map", [
+    geoTrace(comp, "Competitors only", C.grey, 2.5, 0.35, false),
+    geoTrace(exclusive, `${SHORT[bi]} only`, C.blue, 4, 0.75),
+    geoTrace(shared, `${SHORT[bi]} + competitor`, C.orange, 5, 0.9),
+  ], MAP_LAYOUT, CONFIG);
+
+  hbar("ol-bar", order.map(([, i]) => SHORT[i]), order.map(([c]) => c), C.orange);
+
+  const st = topCounts(ours.filter(r => r.state !== "(unknown)"), r => r.state, 15).map(x => x[0]);
+  const count = (rows, s) => rows.filter(r => r.state === s).length;
+  Plotly.react("ol-states", [
+    { type: "bar", orientation: "h", name: "Exclusive", y: st, x: st.map(s => count(exclusive, s)), marker: { color: C.blue } },
+    { type: "bar", orientation: "h", name: "Shared with a competitor", y: st, x: st.map(s => count(shared, s)), marker: { color: C.orange } },
+  ], { barmode: "stack", margin: { l: 130, r: 20, t: 6, b: 30 }, font: FONT, paper_bgcolor: "rgba(0,0,0,0)",
+       plot_bgcolor: "rgba(0,0,0,0)", yaxis: { autorange: "reversed", automargin: true }, xaxis: { gridcolor: "#eef0f3" },
+       legend: { orientation: "h", y: -0.08 } }, CONFIG);
+  window.dashboardReady.overlap = true;
+}
+$("ol-brand").addEventListener("change", renderOverlap);
+
+// ---- Dashboard 3: Channel History ---------------------------------------
+const SNAP = D.snapshots;
+const H = D.history.map(([date, m, country, state, n]) => ({ date, m, country, state, n }));
+const snapLabel = s => `${s.date} (${s.label})`;
+const snapOptions = SNAP.map(s => ({ text: snapLabel(s), value: s.date }));
+
+function renderHistory() {
+  if (SNAP.length < 2) {
+    $("hi-note").textContent = "Only one snapshot is saved so far. Run build_dashboards.py --save-snapshot after each refresh to build history.";
+    window.dashboardReady.history = true;
+    return;
+  }
+  const from = $("hi-from").value, to = $("hi-to").value, brand = $("hi-brand").value;
+  const sum = (rows) => rows.reduce((s, r) => s + r.n, 0);
+  const at = d => H.filter(r => r.date === d);
+  const A = at(from), Z = at(to);
+  const byBrand = rows => { const m = new Map(); rows.forEach(r => m.set(r.m, (m.get(r.m) || 0) + r.n)); return m; };
+  const a = byBrand(A), z = byBrand(Z);
+  const brands = [...new Set([...a.keys(), ...z.keys()])].sort((x, y) => (z.get(y) || 0) - (z.get(x) || 0));
+  const short = name => B.includes(name) ? SHORT[brandIdx[name]] : name;
+
+  $("hi-k-from").textContent = fmt(sum(A));
+  $("hi-k-from-l").textContent = `Listings on ${from}`;
+  $("hi-k-to").textContent = fmt(sum(Z));
+  $("hi-k-to-l").textContent = `Listings on ${to}`;
+  const net = sum(Z) - sum(A);
+  $("hi-k-net").textContent = (net > 0 ? "+" : "") + fmt(net);
+  $("hi-k-net").style.color = net > 0 ? C.green : net < 0 ? C.red : C.ink;
+  $("hi-k-net-s").textContent = `${pct(Math.abs(net), sum(A))} ${net >= 0 ? "increase" : "decrease"}`;
+  const changed = brands.filter(b => (z.get(b) || 0) !== (a.get(b) || 0));
+  $("hi-k-moved").textContent = `${changed.length} of ${brands.length}`;
+  $("hi-k-moved-s").textContent = changed.length ? "largest: " + changed.sort((x, y) =>
+    Math.abs((z.get(y) || 0) - (a.get(y) || 0)) - Math.abs((z.get(x) || 0) - (a.get(x) || 0))).slice(0, 2).map(short).join(", ") : "";
+
+  const fromLabel = snapLabel(SNAP.find(s => s.date === from)), toLabel = snapLabel(SNAP.find(s => s.date === to));
+  Plotly.react("hi-bars", [
+    { type: "bar", orientation: "h", name: fromLabel, y: brands.map(short), x: brands.map(b => a.get(b) || 0), marker: { color: "#93c5fd" } },
+    { type: "bar", orientation: "h", name: toLabel, y: brands.map(short), x: brands.map(b => z.get(b) || 0), marker: { color: C.blue } },
+  ], { barmode: "group", margin: { l: 110, r: 20, t: 6, b: 30 }, font: FONT, paper_bgcolor: "rgba(0,0,0,0)",
+       plot_bgcolor: "rgba(0,0,0,0)", yaxis: { autorange: "reversed" }, xaxis: { gridcolor: "#eef0f3" },
+       legend: { orientation: "h", y: -0.06 }, bargap: 0.2 }, CONFIG);
+
+  const diffs = brands.map(b => [b, (z.get(b) || 0) - (a.get(b) || 0)]).sort((x, y) => y[1] - x[1]);
+  hbar("hi-change", diffs.map(d => short(d[0])), diffs.map(d => d[1]), diffs.map(d => d[1] >= 0 ? C.green : C.red),
+       { trace: { text: diffs.map(d => (d[1] > 0 ? "+" : "") + fmt(d[1])) },
+         layout: { margin: { l: 110, r: 50, t: 6, b: 30 }, xaxis: { gridcolor: "#eef0f3", zeroline: true, zerolinecolor: "#9ca3af" } } });
+
+  const key = r => r.state === "(unknown)" ? null : `${r.state}`;
+  const stateMap = (rows) => { const m = new Map(); rows.filter(r => !brand || r.m === brand).forEach(r => { const k = key(r); if (k) m.set(k, (m.get(k) || 0) + r.n); }); return m; };
+  const sa = stateMap(A), sz = stateMap(Z);
+  const states = [...new Set([...sa.keys(), ...sz.keys()])].map(s => [s, (sz.get(s) || 0) - (sa.get(s) || 0)]).filter(x => x[1] !== 0);
+  const gains = states.filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 10);
+  const losses = states.filter(x => x[1] < 0).sort((p, q) => p[1] - q[1]).slice(0, 10);
+  const top = [...gains, ...losses.reverse()];
+  $("hi-states-title").textContent = `Largest state changes${brand ? ": " + short(brand) : ": all manufacturers"}`;
+  if (!top.length) {
+    Plotly.react("hi-states", [], { annotations: [{ text: "No state-level changes between these snapshots", showarrow: false, font: FONT }],
+      xaxis: { visible: false }, yaxis: { visible: false }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" }, CONFIG);
+  } else {
+    hbar("hi-states", top.map(x => x[0]), top.map(x => x[1]), top.map(x => x[1] >= 0 ? C.green : C.red),
+         { trace: { text: top.map(x => (x[1] > 0 ? "+" : "") + fmt(x[1])) },
+           layout: { margin: { l: 150, r: 50, t: 6, b: 30 }, xaxis: { gridcolor: "#eef0f3", zeroline: true, zerolinecolor: "#9ca3af" } } });
+  }
+  window.dashboardReady.history = true;
+}
+
+if (SNAP.length >= 2) {
+  fillSelect($("hi-from"), snapOptions, null, SNAP[0].date);
+  fillSelect($("hi-to"), snapOptions, null, SNAP[SNAP.length - 1].date);
+  fillSelect($("hi-brand"), B.map((b, i) => ({ text: SHORT[i], value: b })), "All manufacturers");
+  const days = Math.round((new Date(SNAP[SNAP.length - 1].date) - new Date(SNAP[0].date)) / 86400000);
+  $("hi-note").innerHTML = `<b>${SNAP.length} snapshots saved, ${days} day${days === 1 ? "" : "s"} apart.</b> ` +
+    `With snapshots this close together, differences mostly reflect changes in collection coverage between runs, ` +
+    `not dealers opening or closing. The trend becomes meaningful as monthly snapshots accumulate.`;
+  ["hi-from", "hi-to", "hi-brand"].forEach(id => $(id).addEventListener("change", renderHistory));
+}
+
+// ---- tabs ---------------------------------------------------------------
+const rendered = {};
+function show(tab) {
+  if (!["overview", "overlap", "history"].includes(tab)) tab = "overview";
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === `tab-${tab}`));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.tab === tab));
+  if (!rendered[tab]) {
+    rendered[tab] = true;
+    if (tab === "overview") renderOverview();
+    if (tab === "overlap") { renderMatrix(); renderOverlap(); }
+    if (tab === "history") renderHistory();
+  } else {
+    document.querySelectorAll(`#tab-${tab} .js-plotly-plot`).forEach(el => Plotly.Plots.resize(el));
+  }
+}
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
