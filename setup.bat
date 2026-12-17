@@ -43,7 +43,7 @@ echo.
 echo === Setup complete. ===
 echo Run scripts like this, from this folder:
 echo   .venv\Scripts\python.exe fill_counties.py --dry-run
-echo See README.md, section 4, for every task.
+echo See docs\HANDBOOK.md, section 9, for every task.
 if not defined NOPAUSE pause
 exit /b 0
 

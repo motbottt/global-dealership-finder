@@ -240,7 +240,7 @@ using a field from the wrong table (section 6.3).
 |---|---|
 | No **Azure Maps** visual, or the map is blank | **File** > **Options and settings** > **Options** > **Global** > **Security**: tick **Use Map and Filled Map visuals** and **Use Azure Map visual**, then restart Power BI. If they are greyed out, your IT admin has turned maps off. Ask them, or use the older **Map** visual with the same fields. |
 | "Ambiguous" relationship error | Make sure the only relationships are the three from `Locations` (section 4). |
-| The Products list is long and inconsistent | Expected for now. It shows each manufacturer's own product labels. Standardizing products is the project's next step (README, section 4). |
+| The Products list is long and inconsistent | Expected for now. It shows each manufacturer's own product labels. Standardizing products is the project's next step (`docs/HANDBOOK.md`, section 4). |
 | Some locations are missing from the map | Locations with no usable coordinates have no map position. They still count in the Dealer Count and appear in the table. |
 | Power BI says the file is in use | Close `Dealer_Dashboard_Data.xlsx` in Excel, then refresh. |
 

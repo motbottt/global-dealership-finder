@@ -6,27 +6,24 @@ manufacturers' "Find a Dealer" websites (19 manufacturers so far, 22,446
 locations) into one Excel workbook. The goal is three dashboards. Products per
 dealer are the next step.
 
-The project is shared through a private GitHub repository owned by pfish933:
-    https://github.com/pfish933/cat-global-dealers
+Repository: https://github.com/motbottt/global-dealership-finder
 
-Read README.md first (GitHub shows it on the repository's front page).
-Section 5 is your first day. Section 9 is how to update the dealer data.
+README.md is the project overview. docs\HANDBOOK.md (or docs\HANDBOOK.pdf) is
+the full manual: section 5 is your first day, section 9 is how to update the
+dealer data.
 
 First-time setup:
-1. Send your GitHub username to the repository owner (pfish933) and accept
-   the email invitation from GitHub.
-
-2. Install Python 3.15 from https://www.python.org/downloads/
+1. Install Python 3.15 from https://www.python.org/downloads/
    During install, tick "Add python.exe to PATH".
 
-3. Install Git. In PowerShell run:
+2. Install Git if you do not have it. In PowerShell run:
        winget install --id Git.Git -e
    Then close PowerShell and open it again.
 
-4. Download the project and set it up:
+3. Download the project and set it up:
        cd $env:USERPROFILE
-       git clone https://github.com/pfish933/cat-global-dealers.git
-       cd cat-global-dealers
+       git clone https://github.com/motbottt/global-dealership-finder.git
+       cd global-dealership-finder
        .\setup.bat
    setup.bat needs internet, takes a few minutes and should end with
    "Setup complete."
@@ -35,13 +32,11 @@ Updating the dealer data (close Excel first, and only one person at a time):
        git pull
        .\.venv\Scripts\python.exe refresh.py bobcat --dry-run
        .\.venv\Scripts\python.exe refresh.py bobcat
-       git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx README.md
+       git add Dealer_Locations_core_oems_NA_expanded.xlsx powerbi/Dealer_Dashboard_Data.xlsx README.md docs/HANDBOOK.md
        git commit -m "Refresh bobcat dealers"
        git push
    The groups are bobcat, construction, yanmar-case and ground-maintenance.
    refresh.py backs up the workbook first and restores it if something goes
    wrong.
 
-Access and repository settings: pfish933 on GitHub.
-Questions about the collectors: Anton Motiashov (original author),
-antonmotiashov@gmail.com
+Questions: Anton Motiashov (GitHub motbottt), antonmotiashov@gmail.com

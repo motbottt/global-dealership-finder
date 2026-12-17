@@ -1,13 +1,13 @@
 # Dealer Intelligence Pilot: detailed reference
 
-> **Read `README.md` first.** This file is the original detailed project notes.
+> **Read `docs/HANDBOOK.md` first.** This file is the original detailed project notes.
 > The method descriptions are still accurate. Some file names are out of date:
 > every collector now writes to `Dealer_Locations_core_oems_NA_expanded.xlsx`.
 > `Dealer_Locations_core_oems.xlsx` and `Dealer_Locations_revised.xlsx` are
 > retired, and Linde is not in the main workbook. The location counts below are
 > from the first collection. All brands were refreshed on 11 December 2026 with
-> `refresh.py`, and the README has the current totals. Where this file and the
-> README disagree, the README is correct.
+> `refresh.py`, and the handbook has the current totals. Where this file and the
+> handbook disagree, the handbook is correct.
 
 This repository contains OEM dealer-locator collectors and an
 evidence-aware normalization pilot. `Dealer_Locations_core_oems.xlsx` is the
