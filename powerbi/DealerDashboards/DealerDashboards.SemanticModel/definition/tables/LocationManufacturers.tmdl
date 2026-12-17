@@ -1,0 +1,33 @@
+table LocationManufacturers
+	lineageTag: 210242e2-8acb-5cfd-8515-8115d2391018
+
+	column 'Location ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 50978d4b-0a60-5381-8149-033bb3f6ab8c
+		summarizeBy: none
+		sourceColumn: Location ID
+
+		annotation SummarizationSetBy = User
+
+	column Manufacturer
+		dataType: string
+		lineageTag: 428d0709-95f8-505c-983c-6821282bcbc6
+		summarizeBy: none
+		sourceColumn: Manufacturer
+
+		annotation SummarizationSetBy = User
+
+	partition LocationManufacturers = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(ProjectFolder & "\powerbi\Dealer_Dashboard_Data.xlsx"), null, true),
+				    Data = Source{[Item="LocationManufacturers",Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Location ID", Int64.Type}, {"Manufacturer", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

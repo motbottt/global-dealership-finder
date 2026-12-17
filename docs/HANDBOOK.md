@@ -171,9 +171,12 @@ gained or lost the most locations.
 - **Products** (section 4, step 1). This is the main gap.
 - **History** for the Channel History dashboard. Two snapshots exist, one day
   apart, so the trend is not meaningful yet.
-- **The Power BI version of the dashboards.** The HTML dashboards are done. The
-  data and guide for a Power BI Dashboard 1 are ready, and the report still has
-  to be built in Power BI Desktop.
+- **The Channel History page in Power BI.** The Power BI report
+  (`powerbi\DealerDashboards\`) has the Channel Location Overview and
+  Manufacturer Overlap pages. The Channel History page is empty on purpose
+  until more snapshots exist. The model already loads the snapshot table and
+  has its measures (First Snapshot Listings, Latest Snapshot Listings, Listing
+  Change).
 
 ---
 
@@ -250,16 +253,13 @@ are good templates: `collect_na_ce_locations.py` for locators that return a
 full list or a radius search, and `collect_ground_maintenance.py` for grid
 searches.
 
-### Step 5: Build the three dashboards in Power BI
+### Step 5: Finish the Power BI report
 
-The three dashboards already exist as an interactive HTML page,
-`dashboards\index.html` (section 9, "Rebuild the HTML dashboards"). A Power BI
-version is still useful for people who work in Power BI.
-
-Use `powerbi\Dealer_Dashboard_Data.xlsx` as the Power BI data source, not the
-main workbook. It already has one row per physical location plus the filter
-tables. Start with `powerbi\POWER_BI_GUIDE.md` for Dashboard 1. The same tables
-support Dashboard 2. For Dashboard 3, load `dashboards\data\snapshot_counts.csv`.
+The Power BI report is in `powerbi\DealerDashboards\` (section 9, "Open the
+Power BI report"). Channel Location Overview and Manufacturer Overlap are
+built. Channel History is an empty page. Once monthly snapshots exist, build it
+from the `SnapshotCounts` table and its measures, for example a bar chart of
+`Listing Change` by `manufacturer` and another by `state`.
 
 ---
 
@@ -453,7 +453,7 @@ if you need them. They can be shared through SharePoint or Teams.
 | `tests\` | Automated tests (116 at the time of writing) |
 | `docs\` | This handbook, `REFERENCE.md` (the detailed notes on every script) and `images\` (dashboard screenshots) |
 | `dashboards\` | `index.html` (the HTML dashboards), `template.html` (its layout and code) and `data\snapshot_counts.csv` (history snapshots) |
-| `powerbi\` | The Power BI data file, the Power BI guide, and your `.pbix` report once you build it |
+| `powerbi\` | The Power BI data file, the Power BI report (`DealerDashboards\`) and the Power BI guide |
 | `*_output\` | Results from each collector run (CSV files, logs) |
 | `boundaries_cache\` | Map boundary files for the county lookup, downloaded on the first `fill_counties.py` run |
 | `archive\previous_workbooks\` | The backup each script saves before it edits the workbook, and older workbooks |
@@ -617,6 +617,41 @@ Existing counties are never overwritten.
 Labels it cannot map with confidence stay blank and are listed in the
 `Unmatched Products` sheet for a person to review. It currently reads the older
 brand-research workbook (section 4, step 1).
+
+### Open the Power BI report
+
+The report is a **Power BI Project**: `powerbi\DealerDashboards\DealerDashboards.pbip`.
+It works like a `.pbix`, but it is saved as text files, so Git can track
+every change to pages, visuals and measures.
+
+1. Double-click `DealerDashboards.pbip`. It opens in Power BI Desktop.
+2. **First time only:** if your project folder is not
+   `C:\Users\amotiashov\cat-global-dealers`, go to **Home** > **Transform data** >
+   **Edit parameters** and set **ProjectFolder** to your project folder (the
+   folder that contains `README.md`), then click **Apply changes**.
+3. Click **Refresh** on the Home ribbon. The data is not stored in Git, so a
+   fresh copy needs one refresh to load it.
+4. Edit as usual and save with **Ctrl+S**. Commit the changed files under
+   `powerbi\DealerDashboards\`. Power BI's own cache and local settings
+   (`.pbi\cache.abf`, `.pbi\localSettings.json`) are ignored by Git.
+
+**Pages:** Channel Location Overview (map, four slicers, KPI cards, locations by
+manufacturer, dealer table) and Manufacturer Overlap (Bobcat KPIs, map coloured
+by dealership type, competitors at Bobcat locations, brand-by-brand overlap
+matrix). Channel History is empty for now.
+
+**Measures** (on the `Locations` and `SnapshotCounts` tables): Dealer Count,
+Manufacturer Listings, Multi-brand Locations, Multi-brand %, States Covered,
+Bobcat Locations, Bobcat Shared Locations, Bobcat Shared %, Bobcat Locations
+Selling Brand, Snapshot Listings, First Snapshot Listings, Latest Snapshot
+Listings and Listing Change.
+
+**After a data refresh** (`refresh.py`), open the report and click **Refresh**
+to load the new numbers. Check them against `powerbi\POWER_BI_GUIDE.md`,
+section 7.
+
+To get a single `.pbix` file to send someone, use **File** > **Save as** and
+choose the `.pbix` type.
 
 ### Rebuild the Power BI data file
 

@@ -1,0 +1,33 @@
+table LocationOverlap
+	lineageTag: f435593c-4e3e-5134-9c3b-9d7e0fa13f8b
+
+	column 'Location ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b06a0bc6-ecf3-50ea-afbf-1381b5ba5372
+		summarizeBy: none
+		sourceColumn: Location ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Overlap With'
+		dataType: string
+		lineageTag: b917a90f-d4ab-5bab-b0b9-454bc2cfdd8e
+		summarizeBy: none
+		sourceColumn: Overlap With
+
+		annotation SummarizationSetBy = User
+
+	partition LocationOverlap = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(ProjectFolder & "\powerbi\Dealer_Dashboard_Data.xlsx"), null, true),
+				    Data = Source{[Item="LocationOverlap",Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Location ID", Int64.Type}, {"Overlap With", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

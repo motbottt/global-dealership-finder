@@ -1,0 +1,7 @@
+/// Folder that contains the project (the folder with README.md). Change it in
+/// Transform data > Edit parameters if the project lives somewhere else.
+expression ProjectFolder = "c:\Users\amotiashov\cat-global-dealers" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f236e79f-297b-559a-bfd4-f97489aca089
+
+	annotation PBI_ResultType = Text
+

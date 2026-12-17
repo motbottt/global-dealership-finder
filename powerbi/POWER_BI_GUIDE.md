@@ -1,5 +1,10 @@
 # Power BI guide: Channel Location Overview
 
+> **A ready-made report exists:** `powerbi\DealerDashboards\DealerDashboards.pbip`
+> already has this page and the Manufacturer Overlap page. See
+> `docs\HANDBOOK.md`, section 9, "Open the Power BI report". Use this guide
+> to learn how the page is put together, or to rebuild it from scratch.
+
 This guide builds the **Channel Location Overview** dashboard in Power BI
 Desktop from the project's data: a map of dealer locations, a dealer count, a
 dealer table, and four filters (Location, Manufacturers, Overlap With,

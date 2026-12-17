@@ -1,0 +1,15 @@
+relationship 635ca67e-d85f-5f36-b47c-0c82a8cb772c
+	crossFilteringBehavior: bothDirections
+	fromColumn: LocationManufacturers.'Location ID'
+	toColumn: Locations.'Location ID'
+
+relationship 8b4d70d5-0dea-5f8d-8244-deba910c0be5
+	crossFilteringBehavior: bothDirections
+	fromColumn: LocationOverlap.'Location ID'
+	toColumn: Locations.'Location ID'
+
+relationship 06db261a-1771-56d9-bd1e-0342336efccb
+	crossFilteringBehavior: bothDirections
+	fromColumn: LocationProducts.'Location ID'
+	toColumn: Locations.'Location ID'
+

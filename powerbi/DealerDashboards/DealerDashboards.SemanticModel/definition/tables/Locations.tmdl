@@ -1,0 +1,181 @@
+table Locations
+	lineageTag: b2b877a1-c5de-5f23-9dbb-09ecd49b1fdf
+
+	/// Physical dealer locations. Each site counts once, however many brands it sells.
+	measure 'Dealer Count' = COUNTROWS ( Locations )
+		formatString: #,0
+		lineageTag: 29387110-0785-588e-aefb-a064cf3dc7da
+
+	/// One row per brand per location.
+	measure 'Manufacturer Listings' = COUNTROWS ( LocationManufacturers )
+		formatString: #,0
+		lineageTag: 7a12e207-9ff1-5ded-be61-83f5412830e5
+
+	/// Locations that sell two or more of the tracked brands.
+	measure 'Multi-brand Locations' = CALCULATE ( [Dealer Count], Locations[Manufacturer Count] > 1 )
+		formatString: #,0
+		lineageTag: c77f17b4-c02e-5149-a46d-efa97860de95
+
+	/// Share of locations that sell two or more tracked brands.
+	measure 'Multi-brand %' = DIVIDE ( [Multi-brand Locations], [Dealer Count] )
+		formatString: 0.0%
+		lineageTag: 995b8602-e70e-5ee3-930a-cb56117af39a
+
+	/// States and provinces with at least one location.
+	measure 'States Covered' = CALCULATE ( DISTINCTCOUNT ( Locations[State/Province] ), Locations[State/Province] <> "(unknown)" )
+		formatString: #,0
+		lineageTag: 35b7f76d-68e6-54c0-9da6-c1762c7b7e61
+
+	/// Locations that sell Bobcat.
+	measure 'Bobcat Locations' = CALCULATE ( [Dealer Count], Locations[Dealership Type] = "Bobcat" )
+		formatString: #,0
+		lineageTag: 5dc57dce-037d-51c9-859d-a30c20a623e2
+
+	/// Bobcat locations that also sell at least one other tracked brand.
+	measure 'Bobcat Shared Locations' = CALCULATE ( [Dealer Count], Locations[Dealership Type] = "Bobcat", Locations[Manufacturer Count] > 1 )
+		formatString: #,0
+		lineageTag: e474bc57-bec1-532d-8e29-f5ab13ebe0b4
+
+	/// Share of Bobcat locations that also sell another tracked brand.
+	measure 'Bobcat Shared %' = DIVIDE ( [Bobcat Shared Locations], [Bobcat Locations] )
+		formatString: 0.0%
+		lineageTag: 7a08fe64-ace8-5be3-b560-ac1029db93eb
+
+	/// Use with LocationOverlap[Overlap With]: Bobcat locations that also sell that brand.
+	measure 'Bobcat Locations Selling Brand' = IF ( SELECTEDVALUE ( LocationOverlap[Overlap With] ) = "Bobcat", BLANK (), [Bobcat Locations] )
+		formatString: #,0
+		lineageTag: 5e0b16a2-ee33-5ba3-b082-39dfbd78f292
+
+	column 'Location ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 56bf664b-a33f-56d4-8a89-e61e73074f3a
+		summarizeBy: none
+		sourceColumn: Location ID
+
+		annotation SummarizationSetBy = User
+
+	column 'Dealer Name'
+		dataType: string
+		lineageTag: d17d679e-5500-589c-942b-b093b973b09e
+		summarizeBy: none
+		sourceColumn: Dealer Name
+
+		annotation SummarizationSetBy = User
+
+	column Address
+		dataType: string
+		lineageTag: 6c33ef90-18dc-5bfa-9574-4f02d71ef0dc
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: 74db1478-d371-5fa0-aa25-f62804325643
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = User
+
+	column County
+		dataType: string
+		lineageTag: 883b2fc2-84b0-5167-b7a1-348a8f3e72b6
+		summarizeBy: none
+		sourceColumn: County
+
+		annotation SummarizationSetBy = User
+
+	column State/Province
+		dataType: string
+		lineageTag: f06b9eef-14dd-587b-b2a4-66bd2205a20d
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State/Province
+
+		annotation SummarizationSetBy = User
+
+	column Country
+		dataType: string
+		lineageTag: 9bf5fdbd-ff7d-5230-ac13-42d8a4767a47
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column 'ZIP/Postal Code'
+		dataType: string
+		lineageTag: 19ac48d6-ce82-5a06-979f-80a65848269b
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: ZIP/Postal Code
+
+		annotation SummarizationSetBy = User
+
+	column Latitude
+		dataType: double
+		lineageTag: 406a0b90-faf5-5d46-a2e2-7c9ef1bedb24
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = User
+
+	column Longitude
+		dataType: double
+		lineageTag: a80639b8-680b-5508-904f-0d7edef386d5
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = User
+
+	column Manufacturers
+		dataType: string
+		lineageTag: 8544925f-3a0e-5987-b3f9-18af477fa194
+		summarizeBy: none
+		sourceColumn: Manufacturers
+
+		annotation SummarizationSetBy = User
+
+	column 'Manufacturer Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 879c7ff5-2022-527f-b3df-4dea79bcaf18
+		summarizeBy: none
+		sourceColumn: Manufacturer Count
+
+		annotation SummarizationSetBy = User
+
+	column 'Dealership Type'
+		dataType: string
+		lineageTag: 53443378-9f53-5b2e-a92e-406af8ae8460
+		summarizeBy: none
+		sourceColumn: Dealership Type
+
+		annotation SummarizationSetBy = User
+
+	column Listings
+		dataType: int64
+		formatString: #,0
+		lineageTag: 66235447-c131-582d-8d90-2ac065b28451
+		summarizeBy: sum
+		sourceColumn: Listings
+
+		annotation SummarizationSetBy = User
+
+	partition Locations = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(ProjectFolder & "\powerbi\Dealer_Dashboard_Data.xlsx"), null, true),
+				    Data = Source{[Item="Locations",Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Data, {{"Location ID", Int64.Type}, {"Dealer Name", type text}, {"Address", type text}, {"City", type text}, {"County", type text}, {"State/Province", type text}, {"Country", type text}, {"ZIP/Postal Code", type text}, {"Latitude", type number}, {"Longitude", type number}, {"Manufacturers", type text}, {"Manufacturer Count", Int64.Type}, {"Dealership Type", type text}, {"Listings", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

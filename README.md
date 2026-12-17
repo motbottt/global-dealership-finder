@@ -4,7 +4,7 @@
 equipment manufacturers.** It collects every dealer location from each
 manufacturer's public "Find a Dealer" website, cleans and enriches the
 records, links dealers that sell more than one brand, and publishes
-interactive dashboards and an analysis-ready dataset for Power BI.
+interactive dashboards and an editable Power BI report.
 
 ![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
@@ -147,8 +147,14 @@ person can check them. Every match records *why* it matched. This step turned
   JavaScript do the filtering in the browser, so no server is needed. The
   history tab reads a versioned snapshot table
   (`dashboards/data/snapshot_counts.csv`) that grows with every refresh.
-- **Power BI:** the same data model also supports Power BI. There is a
-  step-by-step build guide in
+- **Power BI report** ([`powerbi/DealerDashboards`](powerbi/DealerDashboards)):
+  a Power BI Project (`.pbip`) with a semantic model written in TMDL. It loads
+  the data with Power Query, has bridge-table relationships with two-way
+  filtering, and 13 DAX measures (dealer counts, multi-brand share, Bobcat
+  overlap, snapshot change). The Channel Location Overview and Manufacturer
+  Overlap pages are built. The Channel History page is left empty until more
+  snapshots exist. Because it is plain text, the whole report is
+  version-controlled in Git. There is also a step-by-step build guide in
   [`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md).
 
 ### 6. Data quality checks in practice
@@ -202,7 +208,7 @@ flowchart LR
 | Collection | requests, Windows `curl.exe` (uses the corporate certificate store), Playwright with Microsoft Edge |
 | Geospatial | Shapely (`STRtree` spatial index), pyproj, pyshp |
 | Storage | Excel (main dataset), SQLite (normalized schema) |
-| Visualization | Plotly.js with JavaScript filters (HTML dashboards), Power BI (data model and guide) |
+| Visualization | Plotly.js with JavaScript filters (HTML dashboards), Power BI (PBIP report, TMDL model, DAX, Power Query) |
 | Testing | `unittest`, 116 tests |
 | Config | JSON (equipment taxonomy, manufacturer registry, locator settings) |
 
@@ -234,7 +240,7 @@ normalize_dealer_products.py product taxonomy mapping
 config/                      taxonomy, manufacturer registry, locator settings
 dashboards/                  dashboard page, its template, snapshot history
 tests/                       116 unit tests
-powerbi/                     Power BI data file and build guide
+powerbi/                     Power BI data file, report (DealerDashboards/) and build guide
 docs/HANDBOOK.md             full operating manual
 docs/images/                 dashboard screenshots
 ```
@@ -260,7 +266,7 @@ script and troubleshooting.
 - Map products for the remaining manufacturers to the common taxonomy.
 - Take monthly dated snapshots to build the dealer-network history.
 - Add collectors for forklift manufacturers (Toyota, Crown, Raymond and others).
-- Build a Power BI version of the dashboards on the existing data model.
+- Build the Channel History page in Power BI once more snapshots exist.
 
 ---
 

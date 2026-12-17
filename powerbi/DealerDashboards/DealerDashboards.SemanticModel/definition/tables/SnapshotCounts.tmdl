@@ -1,0 +1,95 @@
+table SnapshotCounts
+	lineageTag: 0e63ac10-dfce-5b8f-840c-58e12c2eb468
+
+	/// Dealer listings in the selected snapshot(s).
+	measure 'Snapshot Listings' = SUM ( SnapshotCounts[listings] )
+		formatString: #,0
+		lineageTag: de2757c1-b1df-5d21-90d7-74e9fe19ec2c
+
+	/// Listings in the earliest saved snapshot.
+	measure 'First Snapshot Listings' =
+			VAR FirstDate = CALCULATE ( MIN ( SnapshotCounts[snapshot_date] ), ALL ( SnapshotCounts ) )
+			RETURN CALCULATE ( [Snapshot Listings], SnapshotCounts[snapshot_date] = FirstDate )
+		formatString: #,0
+		lineageTag: d6ecd274-f2bc-5ce8-8863-a69bbad33202
+
+	/// Listings in the latest saved snapshot.
+	measure 'Latest Snapshot Listings' =
+			VAR LastDate = CALCULATE ( MAX ( SnapshotCounts[snapshot_date] ), ALL ( SnapshotCounts ) )
+			RETURN CALCULATE ( [Snapshot Listings], SnapshotCounts[snapshot_date] = LastDate )
+		formatString: #,0
+		lineageTag: 0608d8b0-ba8b-5f44-8989-9abbb0e87b37
+
+	/// Latest minus earliest snapshot. Blank when unchanged.
+	measure 'Listing Change' =
+			VAR Change = [Latest Snapshot Listings] - [First Snapshot Listings]
+			RETURN IF ( Change = 0, BLANK (), Change )
+		formatString: +#,0;-#,0;0
+		lineageTag: b2d42097-09c5-5c4a-b930-8c77f4db77fe
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a7d87a40-124d-57ad-b3ac-9013accc1806
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column label
+		dataType: string
+		lineageTag: d703b36b-bcd5-5ae0-ac14-71707b280cf4
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+	column manufacturer
+		dataType: string
+		lineageTag: a5a7c74d-e16c-5850-8838-a9eb73e24182
+		summarizeBy: none
+		sourceColumn: manufacturer
+
+		annotation SummarizationSetBy = User
+
+	column country
+		dataType: string
+		lineageTag: cf4d476c-3d8f-5711-82be-da28a5369699
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = User
+
+	column state
+		dataType: string
+		lineageTag: c32bc0ee-dcbe-5eb3-8667-2f1d195a0c77
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column listings
+		dataType: int64
+		formatString: #,0
+		lineageTag: d807fa17-c7e2-5070-aa11-98c9efed4b60
+		summarizeBy: sum
+		sourceColumn: listings
+
+		annotation SummarizationSetBy = User
+
+	partition SnapshotCounts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "\dashboards\data\snapshot_counts.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"snapshot_date", type date}, {"label", type text}, {"manufacturer", type text}, {"country", type text}, {"state", type text}, {"listings", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
